@@ -1,8 +1,11 @@
-FROM gradle:8.14.3-jdk21-alpine AS build
+FROM eclipse-temurin:21-jdk-alpine AS build
 WORKDIR /workspace
-COPY settings.gradle build.gradle ./
+# The Gradle version comes from gradle/wrapper/gradle-wrapper.properties.
+COPY gradlew settings.gradle build.gradle ./
+COPY gradle ./gradle
+RUN chmod +x gradlew && ./gradlew --no-daemon dependencies > /dev/null
 COPY src ./src
-RUN gradle --no-daemon bootJar
+RUN ./gradlew --no-daemon bootJar
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
