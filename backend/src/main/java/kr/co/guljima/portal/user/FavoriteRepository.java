@@ -1,0 +1,18 @@
+package kr.co.guljima.portal.user;
+
+import java.util.List;
+import kr.co.guljima.portal.content.Content;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+public interface FavoriteRepository extends JpaRepository<Favorite, FavoriteId> {
+    @Query("""
+        SELECT c
+        FROM Favorite f
+        JOIN Content c ON c.contentId = f.contentId
+        WHERE f.userId = :userId AND c.isPublished = TRUE
+        ORDER BY f.favoritedAt DESC
+        """)
+    List<Content> findPublishedContentsByUserId(@Param("userId") long userId);
+}
