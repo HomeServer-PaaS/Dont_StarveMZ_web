@@ -5,10 +5,10 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import kr.co.guljima.portal.auth.JwtService;
-import kr.co.guljima.portal.content.Content;
-import kr.co.guljima.portal.content.ContentMapper;
-import kr.co.guljima.portal.user.FavoriteMapper;
-import kr.co.guljima.portal.user.UserMapper;
+import kr.co.guljima.portal.content.ContentRepository;
+import kr.co.guljima.portal.content.ContentResponse;
+import kr.co.guljima.portal.user.FavoriteService;
+import kr.co.guljima.portal.user.PortalUserService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
@@ -27,24 +27,24 @@ import org.springframework.web.bind.annotation.RestController;
 public class PortalApiController {
     private static final long DEMO_KAKAO_USER_ID = 990000000000L;
 
-    private final ContentMapper contentMapper;
-    private final FavoriteMapper favoriteMapper;
-    private final UserMapper userMapper;
+    private final ContentRepository contentRepository;
+    private final FavoriteService favoriteService;
+    private final PortalUserService portalUserService;
     private final JwtService jwtService;
     private final boolean demoAuthEnabled;
     private final boolean cookieSecure;
 
     public PortalApiController(
-        ContentMapper contentMapper,
-        FavoriteMapper favoriteMapper,
-        UserMapper userMapper,
+        ContentRepository contentRepository,
+        FavoriteService favoriteService,
+        PortalUserService portalUserService,
         JwtService jwtService,
         @Value("${app.demo-auth.enabled:true}") boolean demoAuthEnabled,
         @Value("${app.jwt.cookie-secure:false}") boolean cookieSecure
     ) {
-        this.contentMapper = contentMapper;
-        this.favoriteMapper = favoriteMapper;
-        this.userMapper = userMapper;
+        this.contentRepository = contentRepository;
+        this.favoriteService = favoriteService;
+        this.portalUserService = portalUserService;
         this.jwtService = jwtService;
         this.demoAuthEnabled = demoAuthEnabled;
         this.cookieSecure = cookieSecure;
@@ -61,14 +61,18 @@ public class PortalApiController {
     }
 
     @GetMapping("/contents")
-    public List<Content> contents() {
-        return contentMapper.findPublished();
+    public List<ContentResponse> contents() {
+        return contentRepository.findByIsPublishedTrueOrderByUpdatedAtDescContentIdDesc().stream()
+            .map(ContentResponse::from)
+            .toList();
     }
 
     @GetMapping("/contents/{id}")
-    public ResponseEntity<Content> content(@PathVariable long id) {
-        Content content = contentMapper.findPublishedById(id);
-        return content == null ? ResponseEntity.notFound().build() : ResponseEntity.ok(content);
+    public ResponseEntity<ContentResponse> content(@PathVariable long id) {
+        return contentRepository.findByContentIdAndIsPublishedTrue(id)
+            .map(ContentResponse::from)
+            .map(ResponseEntity::ok)
+            .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/auth/me")
@@ -87,10 +91,7 @@ public class PortalApiController {
     public ResponseEntity<Map<String, Object>> demoLogin(HttpServletResponse response) {
         if (!demoAuthEnabled) return ResponseEntity.notFound().build();
 
-        userMapper.createDemoUserIfMissing(DEMO_KAKAO_USER_ID);
-        Long userId = userMapper.findUserIdByKakaoId(DEMO_KAKAO_USER_ID);
-        if (userId == null) return ResponseEntity.internalServerError().build();
-
+        long userId = portalUserService.getOrCreateUserId(DEMO_KAKAO_USER_ID);
         String token = jwtService.issue(userId);
         response.addHeader(HttpHeaders.SET_COOKIE, jwtCookie(token, Duration.ofMinutes(30)).toString());
         return ResponseEntity.ok(Map.of(
@@ -107,8 +108,8 @@ public class PortalApiController {
     }
 
     @GetMapping("/me/favorites")
-    public List<Content> favorites(Authentication authentication) {
-        return favoriteMapper.findForUser(currentUserId(authentication));
+    public List<ContentResponse> favorites(Authentication authentication) {
+        return favoriteService.findForUser(currentUserId(authentication));
     }
 
     @PostMapping("/me/favorites/{contentId}")
@@ -116,10 +117,8 @@ public class PortalApiController {
         @PathVariable long contentId,
         Authentication authentication
     ) {
-        Content content = contentMapper.findPublishedById(contentId);
-        if (content == null) return ResponseEntity.notFound().build();
-        favoriteMapper.addIfPublished(currentUserId(authentication), contentId);
-        return ResponseEntity.noContent().build();
+        boolean added = favoriteService.addIfPublished(currentUserId(authentication), contentId);
+        return added ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/me/favorites/{contentId}")
@@ -127,7 +126,7 @@ public class PortalApiController {
         @PathVariable long contentId,
         Authentication authentication
     ) {
-        favoriteMapper.remove(currentUserId(authentication), contentId);
+        favoriteService.remove(currentUserId(authentication), contentId);
         return ResponseEntity.noContent().build();
     }
 
