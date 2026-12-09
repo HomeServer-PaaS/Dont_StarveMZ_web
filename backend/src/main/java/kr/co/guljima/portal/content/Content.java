@@ -1,9 +1,19 @@
 package kr.co.guljima.portal.content;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "content")
 public class Content {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long contentId;
+
     private String sourceCode;
     private String sourceItemId;
     private String title;
@@ -15,26 +25,18 @@ public class Content {
     private LocalDateTime approvedAt;
     private LocalDateTime updatedAt;
 
+    protected Content() {
+    }
+
     public Long getContentId() { return contentId; }
-    public void setContentId(Long contentId) { this.contentId = contentId; }
     public String getSourceCode() { return sourceCode; }
-    public void setSourceCode(String sourceCode) { this.sourceCode = sourceCode; }
     public String getSourceItemId() { return sourceItemId; }
-    public void setSourceItemId(String sourceItemId) { this.sourceItemId = sourceItemId; }
     public String getTitle() { return title; }
-    public void setTitle(String title) { this.title = title; }
     public String getCategory() { return category; }
-    public void setCategory(String category) { this.category = category; }
     public String getSummary() { return summary; }
-    public void setSummary(String summary) { this.summary = summary; }
     public String getBody() { return body; }
-    public void setBody(String body) { this.body = body; }
     public String getSourceUrl() { return sourceUrl; }
-    public void setSourceUrl(String sourceUrl) { this.sourceUrl = sourceUrl; }
     public Boolean getIsPublished() { return isPublished; }
-    public void setIsPublished(Boolean published) { isPublished = published; }
     public LocalDateTime getApprovedAt() { return approvedAt; }
-    public void setApprovedAt(LocalDateTime approvedAt) { this.approvedAt = approvedAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 }
