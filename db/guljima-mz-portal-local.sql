@@ -23,9 +23,14 @@ CREATE TABLE content (
 );
 
 CREATE TABLE portal_user (
-    user_id       BIGINT   NOT NULL AUTO_INCREMENT PRIMARY KEY,
-    kakao_user_id BIGINT   NOT NULL UNIQUE,
-    created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    user_id       BIGINT       NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    provider      VARCHAR(20)  NOT NULL,
+    login_id      VARCHAR(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+    password_hash VARCHAR(100) NULL,
+    nickname      VARCHAR(30)  NOT NULL,
+    status        VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE',
+    created_at    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_portal_user_login (provider, login_id)
 );
 
 CREATE TABLE favorite (
@@ -45,13 +50,13 @@ INSERT INTO content (content_id, source_code, source_item_id, title, category, s
 (4, 'LOCAL_DEMO', 'demo-004', '[샘플] 중고 가전 고르는 요령', '생활', '중고 거래 전에 확인할 점을 정리한 샘플 콘텐츠입니다.', '이 글은 화면 확인용 가짜 데이터입니다.', 'https://example.com/demo-004', TRUE, '2026-12-04 09:00:00', '2026-12-04 09:00:00'),
 (5, 'LOCAL_DEMO', 'demo-005', '[샘플] 검토 중인 콘텐츠', '금융', '아직 게시 전인 콘텐츠입니다.', '비공개 상태 확인용 가짜 데이터입니다.', NULL, FALSE, NULL, '2026-12-05 09:00:00');
 
--- 사용자 5명: 1번은 데모 로그인 사용자(kakao_user_id 990000000000)라 로그인하면 이 계정을 그대로 쓴다.
-INSERT INTO portal_user (user_id, kakao_user_id, created_at) VALUES
-(1, 990000000000, '2026-12-01 08:00:00'),
-(2, 990000000001, '2026-12-01 08:10:00'),
-(3, 990000000002, '2026-12-01 08:20:00'),
-(4, 990000000003, '2026-12-01 08:30:00'),
-(5, 990000000004, '2026-12-01 08:40:00');
+-- 사용자 5명: 1번은 데모 로그인 사용자(DEMO, demo)라 로그인하면 이 계정을 그대로 쓴다.
+INSERT INTO portal_user (user_id, provider, login_id, nickname, created_at) VALUES
+(1, 'DEMO', 'demo', '로컬 데모 사용자', '2026-12-01 08:00:00'),
+(2, 'DEMO', 'demo-2', '데모 사용자 2', '2026-12-01 08:10:00'),
+(3, 'DEMO', 'demo-3', '데모 사용자 3', '2026-12-01 08:20:00'),
+(4, 'DEMO', 'demo-4', '데모 사용자 4', '2026-12-01 08:30:00'),
+(5, 'DEMO', 'demo-5', '데모 사용자 5', '2026-12-01 08:40:00');
 
 -- 찜 5건: 데모 사용자(1번)는 콘텐츠 1·3을 찜한 상태로 시작한다(최근 찜한 3번이 목록 맨 위).
 INSERT INTO favorite (user_id, content_id, favorited_at) VALUES
