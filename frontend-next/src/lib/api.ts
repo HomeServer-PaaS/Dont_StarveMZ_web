@@ -4,6 +4,16 @@ export type Me = {
   mode: string;
 };
 
+export type Content = {
+  contentId: number;
+  sourceCode: string;
+  title: string;
+  category: string;
+  summary: string;
+  body: string;
+  sourceUrl: string | null;
+};
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -35,14 +45,23 @@ function csrfToken(): string {
   return cookie ? decodeURIComponent(cookie.slice("XSRF-TOKEN=".length)) : "";
 }
 
-async function post(path: string, body?: unknown): Promise<Response> {
-  // The backend rotates the token, so fetch a current one before every change.
-  await request("/auth/csrf");
-  return request(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": csrfToken() },
-    body: body === undefined ? undefined : JSON.stringify(body),
+let lastChange: Promise<unknown> = Promise.resolve();
+
+/**
+ * Sends a state-changing request. The backend rotates the CSRF token on every request, so changes
+ * run one at a time, each with a freshly fetched token.
+ */
+function change(method: "POST" | "DELETE", path: string, body?: unknown): Promise<Response> {
+  const result = lastChange.then(async () => {
+    await request("/auth/csrf");
+    return request(path, {
+      method,
+      headers: { "Content-Type": "application/json", "X-XSRF-TOKEN": csrfToken() },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
   });
+  lastChange = result.catch(() => {});
+  return result;
 }
 
 export async function getMe(): Promise<Me> {
@@ -54,15 +73,31 @@ export async function signup(values: {
   password: string;
   nickname: string;
 }): Promise<Me> {
-  return (await post("/auth/signup", values)).json();
+  return (await change("POST", "/auth/signup", values)).json();
 }
 
 export async function login(values: { email: string; password: string }): Promise<Me> {
-  return (await post("/auth/login", values)).json();
+  return (await change("POST", "/auth/login", values)).json();
 }
 
 export async function logout(): Promise<void> {
-  await post("/auth/logout");
+  await change("POST", "/auth/logout");
+}
+
+export async function getContents(): Promise<Content[]> {
+  return (await request("/public/contents")).json();
+}
+
+export async function getContent(id: string): Promise<Content> {
+  return (await request(`/public/contents/${encodeURIComponent(id)}`)).json();
+}
+
+export async function getFavorites(): Promise<Content[]> {
+  return (await request("/me/favorites")).json();
+}
+
+export async function setFavorite(contentId: number, favorite: boolean): Promise<void> {
+  await change(favorite ? "POST" : "DELETE", `/me/favorites/${contentId}`);
 }
 
 export function messageOf(error: unknown): string {

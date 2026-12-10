@@ -9,6 +9,7 @@ import { BackLink, Screen } from "@/components/Screen";
 import styles from "@/components/Screen.module.css";
 import { TextField } from "@/components/TextField";
 import { login, messageOf } from "@/lib/api";
+import { pathAfterLogin } from "@/lib/loginPath";
 import { checkEmail } from "@/lib/validation";
 
 export function LoginForm() {
@@ -37,7 +38,7 @@ export function LoginForm() {
     setBusy(true);
     try {
       await login({ email: email.trim(), password });
-      router.replace("/");
+      router.replace(pathAfterLogin());
     } catch (error) {
       setProblem(messageOf(error));
       setBusy(false);
@@ -46,7 +47,7 @@ export function LoginForm() {
   }
 
   return (
-    <Screen back={<BackLink href="/" />}>
+    <Screen top={<BackLink href="/" />}>
       <form className={styles.body} onSubmit={submit} noValidate>
         <Bowl fill={0.5} />
         <h1 className={styles.title}>

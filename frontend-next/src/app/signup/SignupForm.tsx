@@ -123,7 +123,13 @@ export function SignupForm() {
 
   return (
     <Screen
-      back={step === 0 ? <BackLink href="/" /> : <BackButton onClick={() => setStep(step - 1)} />}
+      top={
+        step === 0 ? (
+          <BackLink href="/" />
+        ) : (
+          <BackButton label="이전 단계로" onClick={() => setStep(step - 1)} />
+        )
+      }
     >
       <form className={styles.body} onSubmit={submit} noValidate>
         <Bowl fill={step / STEPS.length} />

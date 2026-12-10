@@ -8,7 +8,9 @@
 }
 
 .top {
-  height: 48px;
+  display: flex;
+  align-items: center;
+  min-height: 48px;
 }
 
 .back {
@@ -120,6 +122,11 @@
 @media (min-width: 600px) and (min-height: 700px) {
   .screen {
     padding-top: 10dvh;
+  }
+
+  .wide {
+    max-width: 640px;
+    padding-top: 12px;
   }
 
   .body {
