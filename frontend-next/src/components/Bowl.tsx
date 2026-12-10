@@ -10,7 +10,7 @@ export function Bowl({ fill }: { fill: number }) {
         <rect width="120" height="62" />
       </clipPath>
       <g clipPath={`url(#${clipId})`}>
-        <g className={styles.rice} style={{ transform: `translateY(${(1 - fill) * 26}px)` }}>
+        <g className={styles.rice} style={{ transform: `translateY(${(1 - fill) * 29}px)` }}>
           <path
             d="M18 64c0-11 6-17 13-19 2-9 10-14 18-13 5-6 18-7 24 0 9-2 17 4 18 12 8 2 13 9 13 20z"
             fill="#e6ebf2"

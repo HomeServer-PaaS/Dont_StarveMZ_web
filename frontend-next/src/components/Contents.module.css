@@ -1,0 +1,115 @@
+/* Pages for browsing contents: home, detail, favorites. */
+.bar {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.actions {
+  display: flex;
+  gap: 4px;
+  margin-right: -12px;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.action:hover {
+  background: var(--field);
+}
+
+.chips {
+  display: flex;
+  gap: 8px;
+  margin: 28px -24px 0;
+  padding: 4px 24px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chip {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--field);
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.chip[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+
+.note {
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--ink-quiet);
+}
+
+.problem {
+  margin-top: 16px;
+  font-size: 15px;
+  color: var(--red);
+}
+
+.category {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.article {
+  margin-top: 28px;
+  font-size: 18px;
+  line-height: 1.75;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.source {
+  align-self: flex-start;
+  margin-top: 24px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.sticky {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 24px 0 calc(20px + env(safe-area-inset-bottom));
+  margin-bottom: calc(-20px - env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #fff 20px);
+}
+
+@media (min-width: 600px) and (min-height: 700px) {
+  .sticky {
+    margin-top: 24px;
+  }
+}

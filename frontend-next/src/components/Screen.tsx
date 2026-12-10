@@ -2,10 +2,19 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "./Screen.module.css";
 
-export function Screen({ back, children }: { back?: ReactNode; children: ReactNode }) {
+export function Screen({
+  top,
+  wide = false,
+  children,
+}: {
+  top?: ReactNode;
+  /** For pages to read or scroll through, rather than forms. */
+  wide?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <main className={styles.screen}>
-      <div className={styles.top}>{back}</div>
+    <main className={wide ? `${styles.screen} ${styles.wide}` : styles.screen}>
+      <div className={styles.top}>{top}</div>
       {children}
     </main>
   );
@@ -19,9 +28,9 @@ export function BackLink({ href }: { href: string }) {
   );
 }
 
-export function BackButton({ onClick }: { onClick: () => void }) {
+export function BackButton({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <button className={styles.back} type="button" aria-label="이전 단계로" onClick={onClick}>
+    <button className={styles.back} type="button" aria-label={label} onClick={onClick}>
       <Chevron />
     </button>
   );
