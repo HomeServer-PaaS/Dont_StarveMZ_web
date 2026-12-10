@@ -1,0 +1,45 @@
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    transform 120ms,
+    background-color 120ms;
+}
+
+.button:active {
+  transform: scale(0.98);
+}
+
+.button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+}
+
+.primary {
+  background: var(--blue);
+  color: #fff;
+}
+
+.primary:hover,
+.primary:active {
+  background: var(--blue-pressed);
+}
+
+.secondary {
+  background: var(--field);
+  color: var(--ink-soft);
+}
+
+.secondary:hover,
+.secondary:active {
+  background: var(--field-pressed);
+}

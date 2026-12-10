@@ -1,0 +1,133 @@
+.screen {
+  display: flex;
+  flex-direction: column;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 12px 24px calc(20px + env(safe-area-inset-bottom));
+}
+
+.top {
+  height: 48px;
+}
+
+.back {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-left: -14px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  cursor: pointer;
+}
+
+.back:hover {
+  background: var(--field);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-top: 12px;
+}
+
+.title {
+  margin-top: 20px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.lead {
+  margin-top: 8px;
+  color: var(--ink-quiet);
+}
+
+.fields {
+  margin-top: 32px;
+}
+
+.field + .field {
+  padding-top: 24px;
+}
+
+/* A newly asked field opens up and pushes the answered ones down. */
+.opening {
+  display: grid;
+  animation: open 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.opening > * {
+  min-height: 0;
+  overflow: hidden;
+}
+
+@keyframes open {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+
+.bottom {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 32px;
+}
+
+.problem {
+  color: var(--red);
+  font-size: 15px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.switch {
+  font-size: 15px;
+  color: var(--ink-quiet);
+  text-align: center;
+}
+
+.switch a {
+  display: inline-block;
+  padding: 10px 6px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (min-width: 600px) and (min-height: 700px) {
+  .screen {
+    padding-top: 10dvh;
+  }
+
+  .body {
+    flex: none;
+  }
+
+  .bottom {
+    margin-top: 0;
+    padding-top: 40px;
+  }
+}
