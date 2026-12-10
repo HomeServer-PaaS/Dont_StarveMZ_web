@@ -9,7 +9,7 @@ const failed = ref(false);
 
 onMounted(async () => {
   try {
-    const { data } = await api.get("/contents");
+    const { data } = await api.get("/public/contents");
     contents.value = data;
   } catch {
     failed.value = true;

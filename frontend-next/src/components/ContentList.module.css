@@ -1,0 +1,103 @@
+.list {
+  margin: 16px -12px 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+}
+
+div.row {
+  gap: 16px;
+  padding: 14px 12px;
+}
+
+.link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+  padding: 14px 12px;
+  border-radius: 16px;
+  transition: background-color 120ms;
+}
+
+.link:hover,
+.link:active {
+  background: var(--field);
+}
+
+.link:focus-visible,
+.heart:focus-visible {
+  outline-offset: -3px;
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: var(--field);
+}
+
+.link:hover .icon,
+.link:active .icon {
+  background: #fff;
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.summary {
+  font-size: 15px;
+  color: var(--ink-quiet);
+}
+
+.bar {
+  flex: 1;
+  height: 20px;
+  border-radius: 8px;
+  background: var(--field);
+}
+
+.heart {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  cursor: pointer;
+}
+
+.heart path {
+  fill: none;
+  stroke: #7e8996;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition: transform 260ms cubic-bezier(0.34, 1.8, 0.64, 1);
+  transform-origin: center;
+}
+
+.heart:active path {
+  transform: scale(0.8);
+}
+
+.heart[aria-pressed="true"] path {
+  fill: #f04452;
+  stroke: #f04452;
+}
