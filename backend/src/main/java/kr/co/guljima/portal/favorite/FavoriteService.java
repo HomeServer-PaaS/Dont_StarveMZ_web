@@ -1,4 +1,4 @@
-package kr.co.guljima.portal.user;
+package kr.co.guljima.portal.favorite;
 
 import java.util.List;
 import kr.co.guljima.portal.content.ContentRepository;
