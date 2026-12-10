@@ -46,7 +46,7 @@ onMounted(async () => {
   try {
     const auth = await loadAuth();
     authenticated.value = auth.authenticated;
-    const result = await api.get("/contents/" + route.params.id);
+    const result = await api.get("/public/contents/" + route.params.id);
     content.value = result.data;
     if (authenticated.value) await refreshFavorite();
   } catch {

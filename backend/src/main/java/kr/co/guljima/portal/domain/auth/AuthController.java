@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/auth")
 public class AuthController {
     private static final long DEMO_KAKAO_USER_ID = 990000000000L;
 
@@ -42,7 +42,7 @@ public class AuthController {
         return Map.of("token", csrfToken.getToken());
     }
 
-    @GetMapping("/auth/me")
+    @GetMapping("/me")
     public Map<String, Object> authMe(Authentication authentication) {
         boolean authenticated = authentication != null
             && authentication.isAuthenticated()
@@ -54,7 +54,7 @@ public class AuthController {
         );
     }
 
-    @PostMapping("/auth/demo-login")
+    @PostMapping("/demo-login")
     public ResponseEntity<Map<String, Object>> demoLogin(HttpServletResponse response) {
         if (!demoAuthEnabled) return ResponseEntity.notFound().build();
 
@@ -68,7 +68,7 @@ public class AuthController {
         ));
     }
 
-    @PostMapping("/auth/logout")
+    @PostMapping("/logout")
     public ResponseEntity<Void> logout(HttpServletResponse response) {
         response.addHeader(HttpHeaders.SET_COOKIE, jwtCookieFactory.expire().toString());
         return ResponseEntity.noContent().build();
