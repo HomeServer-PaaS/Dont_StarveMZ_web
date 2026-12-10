@@ -1,4 +1,4 @@
-package kr.co.guljima.portal.user;
+package kr.co.guljima.portal.domain.user;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

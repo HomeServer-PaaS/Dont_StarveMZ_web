@@ -1,4 +1,4 @@
-package kr.co.guljima.portal.user;
+package kr.co.guljima.portal.domain.user;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;

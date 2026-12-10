@@ -1,8 +1,8 @@
-package kr.co.guljima.portal.favorite;
+package kr.co.guljima.portal.domain.favorite;
 
 import java.util.List;
-import kr.co.guljima.portal.content.ContentRepository;
-import kr.co.guljima.portal.content.ContentResponse;
+import kr.co.guljima.portal.domain.content.ContentRepository;
+import kr.co.guljima.portal.domain.content.ContentResponse;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 

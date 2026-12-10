@@ -1,10 +1,10 @@
-package kr.co.guljima.portal.auth;
+package kr.co.guljima.portal.domain.auth;
 
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.Map;
+import kr.co.guljima.portal.domain.user.PortalUserService;
 import kr.co.guljima.portal.global.jwt.JwtCookieFactory;
 import kr.co.guljima.portal.global.jwt.JwtService;
-import kr.co.guljima.portal.user.PortalUserService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;

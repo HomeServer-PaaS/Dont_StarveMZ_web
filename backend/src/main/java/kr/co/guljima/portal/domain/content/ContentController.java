@@ -1,4 +1,4 @@
-package kr.co.guljima.portal.content;
+package kr.co.guljima.portal.domain.content;
 
 import java.util.List;
 import org.springframework.http.ResponseEntity;
