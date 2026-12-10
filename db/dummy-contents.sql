@@ -25,7 +25,8 @@ FROM (
 ) AS d
 WHERE NOT EXISTS (
     SELECT 1 FROM content c
-    WHERE c.source_code = 'LOCAL_DEMO' AND c.source_item_id COLLATE utf8mb4_bin = d.item_id COLLATE utf8mb4_bin
+    -- 테이블의 문자 집합(utf8mb3, utf8mb4)에 상관없이 비교하도록 바이트로 비교한다.
+    WHERE c.source_code = 'LOCAL_DEMO' AND CAST(c.source_item_id AS BINARY) = CAST(d.item_id AS BINARY)
 );
 
 SELECT category AS 분류, COUNT(*) AS 글수 FROM content WHERE is_published = TRUE GROUP BY category;
