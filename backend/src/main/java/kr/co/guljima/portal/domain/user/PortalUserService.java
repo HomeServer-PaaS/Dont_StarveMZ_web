@@ -1,33 +1,51 @@
 package kr.co.guljima.portal.domain.user;
 
+import java.util.Optional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 @Service
 public class PortalUserService {
+    private static final String DEMO_LOGIN_ID = "demo";
+    private static final String DEMO_NICKNAME = "로컬 데모 사용자";
+
     private final PortalUserRepository portalUserRepository;
 
     public PortalUserService(PortalUserRepository portalUserRepository) {
         this.portalUserRepository = portalUserRepository;
     }
 
+    public Optional<PortalUser> findById(long userId) {
+        return portalUserRepository.findById(userId);
+    }
+
+    public Optional<PortalUser> findByEmail(String email) {
+        return portalUserRepository.findByProviderAndLoginId(LoginProvider.EMAIL, email);
+    }
+
     /**
-     * Returns the user_id for the Kakao user, creating the user if missing.
-     * Replaces the former {@code INSERT ... ON DUPLICATE KEY UPDATE}: if another request
-     * creates the same user first, the unique key on kakao_user_id rejects ours and we
-     * read the existing row instead.
+     * @throws DataIntegrityViolationException if the email is already registered, including by a
+     *     concurrent request
      */
-    public long getOrCreateUserId(long kakaoUserId) {
-        return portalUserRepository.findByKakaoUserId(kakaoUserId)
-            .map(PortalUser::getUserId)
-            .orElseGet(() -> {
-                try {
-                    return portalUserRepository.saveAndFlush(new PortalUser(kakaoUserId)).getUserId();
-                } catch (DataIntegrityViolationException alreadyCreated) {
-                    return portalUserRepository.findByKakaoUserId(kakaoUserId)
-                        .orElseThrow(() -> alreadyCreated)
-                        .getUserId();
-                }
-            });
+    public PortalUser createWithEmail(String email, String passwordHash, String nickname) {
+        return portalUserRepository.saveAndFlush(PortalUser.withEmail(email, passwordHash, nickname));
+    }
+
+    /**
+     * Returns the demo user, creating it if missing. If another request creates it first, the
+     * unique key rejects ours and we read the existing row instead.
+     */
+    public PortalUser getOrCreateDemoUser() {
+        return findDemoUser().orElseGet(() -> {
+            try {
+                return portalUserRepository.saveAndFlush(PortalUser.demo(DEMO_LOGIN_ID, DEMO_NICKNAME));
+            } catch (DataIntegrityViolationException alreadyCreated) {
+                return findDemoUser().orElseThrow(() -> alreadyCreated);
+            }
+        });
+    }
+
+    private Optional<PortalUser> findDemoUser() {
+        return portalUserRepository.findByProviderAndLoginId(LoginProvider.DEMO, DEMO_LOGIN_ID);
     }
 }
