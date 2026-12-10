@@ -1,4 +1,4 @@
-package kr.co.guljima.portal.auth;
+package kr.co.guljima.portal.global.jwt;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

@@ -1,5 +1,6 @@
-package kr.co.guljima.portal.auth;
+package kr.co.guljima.portal.global.security;
 
+import kr.co.guljima.portal.global.jwt.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;

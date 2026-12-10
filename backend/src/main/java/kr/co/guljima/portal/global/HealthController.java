@@ -1,4 +1,4 @@
-package kr.co.guljima.portal.common;
+package kr.co.guljima.portal.global;
 
 import java.util.Map;
 import org.springframework.web.bind.annotation.GetMapping;
