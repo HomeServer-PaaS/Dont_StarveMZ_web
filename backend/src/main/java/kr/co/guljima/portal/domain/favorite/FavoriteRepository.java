@@ -1,7 +1,7 @@
-package kr.co.guljima.portal.favorite;
+package kr.co.guljima.portal.domain.favorite;
 
 import java.util.List;
-import kr.co.guljima.portal.content.Content;
+import kr.co.guljima.portal.domain.content.Content;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

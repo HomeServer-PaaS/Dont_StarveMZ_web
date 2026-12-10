@@ -1,4 +1,4 @@
-package kr.co.guljima.portal.auth;
+package kr.co.guljima.portal.global.jwt;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

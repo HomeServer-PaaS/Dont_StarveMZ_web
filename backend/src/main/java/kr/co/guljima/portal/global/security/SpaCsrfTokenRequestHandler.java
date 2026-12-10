@@ -1,4 +1,4 @@
-package kr.co.guljima.portal.auth;
+package kr.co.guljima.portal.global.security;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

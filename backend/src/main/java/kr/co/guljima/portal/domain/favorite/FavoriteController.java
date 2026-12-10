@@ -1,7 +1,7 @@
-package kr.co.guljima.portal.favorite;
+package kr.co.guljima.portal.domain.favorite;
 
 import java.util.List;
-import kr.co.guljima.portal.content.ContentResponse;
+import kr.co.guljima.portal.domain.content.ContentResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.DeleteMapping;

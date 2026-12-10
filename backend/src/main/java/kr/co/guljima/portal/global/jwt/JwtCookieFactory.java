@@ -1,4 +1,4 @@
-package kr.co.guljima.portal.auth;
+package kr.co.guljima.portal.global.jwt;
 
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
