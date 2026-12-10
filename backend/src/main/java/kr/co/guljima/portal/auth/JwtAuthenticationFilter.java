@@ -31,7 +31,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             Cookie[] cookies = request.getCookies();
             if (cookies != null) {
                 for (Cookie cookie : cookies) {
-                    if ("portal_jwt".equals(cookie.getName())) {
+                    if (JwtCookieFactory.COOKIE_NAME.equals(cookie.getName())) {
                         Long userId = jwtService.subjectFrom(cookie.getValue());
                         if (userId != null) {
                             var authentication = new UsernamePasswordAuthenticationToken(

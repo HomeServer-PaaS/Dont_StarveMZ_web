@@ -1,4 +1,4 @@
-package kr.co.guljima.portal.user;
+package kr.co.guljima.portal.favorite;
 
 import java.io.Serializable;
 import java.util.Objects;
