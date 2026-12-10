@@ -70,13 +70,13 @@ curl http://localhost:8080/api/health
 
 | 기능 | 화면 경로 | API |
 | --- | --- | --- |
-| 콘텐츠 목록 | `/` | `GET /api/contents` |
-| 콘텐츠 상세 | `/contents/:id` | `GET /api/contents/{id}` |
+| 콘텐츠 목록 | `/` | `GET /api/public/contents` |
+| 콘텐츠 상세 | `/contents/:id` | `GET /api/public/contents/{id}` |
 | 로그인 상태 확인 | 공통 | `GET /api/auth/me` |
 | 로컬 데모 로그인·로그아웃 | 공통 | `POST /api/auth/demo-login`, `POST /api/auth/logout` |
 | 찜 목록 | `/mypage/favorites` | `GET /api/me/favorites` |
 | 찜 추가·해제 | 상세 화면 | `POST`·`DELETE /api/me/favorites/{contentId}` |
-| CSRF 토큰·상태 확인 | 공통 | `GET /api/csrf`, `GET /api/health` |
+| CSRF 토큰·상태 확인 | 공통 | `GET /api/auth/csrf`, `GET /api/health` |
 
 찜 API는 로그인해야 사용할 수 있습니다. 화면은 상태를 바꾸는 요청에 CSRF 토큰을 자동으로 포함합니다.
 

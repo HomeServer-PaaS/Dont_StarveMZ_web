@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
-@RequestMapping("/api/contents")
+@RequestMapping("/api/public/contents")
 public class ContentController {
     private final ContentService contentService;
 

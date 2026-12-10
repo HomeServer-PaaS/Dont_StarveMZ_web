@@ -18,7 +18,7 @@ api.interceptors.request.use((config) => {
 });
 
 export async function ensureCsrf() {
-  await api.get("/csrf");
+  await api.get("/auth/csrf");
 }
 
 export async function loadAuth() {

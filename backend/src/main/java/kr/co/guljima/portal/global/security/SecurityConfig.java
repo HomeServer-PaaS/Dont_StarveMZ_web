@@ -1,11 +1,12 @@
 package kr.co.guljima.portal.global.security;
 
+import jakarta.servlet.DispatcherType;
 import kr.co.guljima.portal.global.jwt.JwtAuthenticationFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.annotation.web.configurers.CsrfConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
@@ -21,21 +22,17 @@ public class SecurityConfig {
 
     @Bean
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        CookieCsrfTokenRepository csrfRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
-        csrfRepository.setCookiePath("/");
-
         http
-            .csrf(csrf -> csrf
-                .csrfTokenRepository(csrfRepository)
-                .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler())
-            )
+            .csrf(this::configureCsrf)
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .formLogin(AbstractHttpConfigurer::disable)
             .httpBasic(AbstractHttpConfigurer::disable)
             .logout(AbstractHttpConfigurer::disable)
             .authorizeHttpRequests(authorize -> authorize
-                .requestMatchers(HttpMethod.GET, "/api/health", "/api/csrf", "/api/contents", "/api/contents/**", "/api/auth/me").permitAll()
-                .requestMatchers("/api/auth/demo-login", "/api/auth/logout").permitAll()
+                // Error responses (403, 400, ...) are rendered by an internal dispatch to /error.
+                // Without this rule, denyAll() would turn all of them into 401.
+                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                .requestMatchers("/api/health", "/api/public/**", "/api/auth/**").permitAll()
                 .requestMatchers("/api/me/**").authenticated()
                 .anyRequest().denyAll()
             )
@@ -45,5 +42,15 @@ public class SecurityConfig {
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+
+    /** The JWT is in a cookie, so state-changing requests must echo the XSRF-TOKEN cookie in a header. */
+    private void configureCsrf(CsrfConfigurer<HttpSecurity> csrf) {
+        CookieCsrfTokenRepository csrfRepository = CookieCsrfTokenRepository.withHttpOnlyFalse();
+        csrfRepository.setCookiePath("/");
+
+        csrf
+            .csrfTokenRepository(csrfRepository)
+            .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler());
     }
 }
