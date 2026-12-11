@@ -25,7 +25,7 @@ jobs:
       web_digest: ${{ steps.web.outputs.digest }}
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: docker/setup-buildx-action@v6.1.0
+      - uses: docker/setup-buildx-action@v4.4.1
       - id: meta
         name: Derive image tag from source commit
         run: printf 'image_tag=%s\n' "${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
