@@ -78,10 +78,43 @@ jobs:
       - uses: actions/checkout@v7.0.1
         with:
           repository: HomeServer-PaaS/homeServer-gitOps
-          ref: dev
+          ref: main
           token: ${{ steps.gitops-app.outputs.token }}
           path: gitops
           persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: HomeServer-PaaS/homeServer-gitOps
+          ref: 7a7cc3362742ad2aa59a81001571b3fa98e193bd
+          token: ${{ steps.gitops-app.outputs.token }}
+          path: gitops-bootstrap
+          persist-credentials: false
+      - id: bootstrap
+        name: Add app manifests on first image PR
+        run: |
+          set -euo pipefail
+          manifest_files=(
+            apps/dont-starve-mz/api.yaml
+            apps/dont-starve-mz/kustomization.yaml
+            apps/dont-starve-mz/web.yaml
+            argocd/apps/dont-starve-mz.yaml
+          )
+          if [[ -f gitops/argocd/apps/dont-starve-mz.yaml ]]; then
+            for file in "${manifest_files[@]}"; do
+              [[ -f "gitops/$file" ]] || { printf 'Incomplete app manifests on GitOps main: %s\n' "$file" >&2; exit 1; }
+            done
+            printf 'bootstrap=false\n' >> "$GITHUB_OUTPUT"
+          else
+            for file in "${manifest_files[@]}"; do
+              if [[ -e "gitops/$file" ]]; then
+                printf 'Partial app manifest set on GitOps main: %s\n' "$file" >&2
+                exit 1
+              fi
+              mkdir -p "gitops/$(dirname "$file")"
+              cp "gitops-bootstrap/$file" "gitops/$file"
+            done
+            printf 'bootstrap=true\n' >> "$GITHUB_OUTPUT"
+          fi
       - name: Update GitOps image references
         env:
           IMAGE_TAG: ${{ needs.publish-images.outputs.image_tag }}
@@ -97,32 +130,37 @@ jobs:
         with:
           token: ${{ steps.gitops-app.outputs.token }}
           path: gitops
-          base: dev
+          base: main
           branch: chore/dont-starve-mz-image-update
-          add-paths: apps/dont-starve-mz/kustomization.yaml
+          add-paths: |
+            apps/dont-starve-mz/api.yaml
+            apps/dont-starve-mz/kustomization.yaml
+            apps/dont-starve-mz/web.yaml
+            argocd/apps/dont-starve-mz.yaml
           commit-message: |
             chore(deploy): update dont-starve-mz images to ${{ needs.publish-images.outputs.image_tag }} [deep]
 
             Updates the API and web image identities; revert this commit to restore the previous tags and digests.
           title: 'chore(deploy): update dont-starve-mz images to ${{ needs.publish-images.outputs.image_tag }} [deep]'
           body: |
-            유형: deep (판정 근거: both images' SHA tags and digests change in the deployment overlay; the GitOps PR remains open for review.)
+            유형: deep (판정 근거: both images' SHA tags and digests change; the first release also adds the app manifests, and the GitOps PR remains open for human review.)
 
             ## 1. Purpose
-            Update the GitOps image references after the application source revision was published to GHCR.
+            Update GitOps `main` after the application source revision is published to GHCR.
 
             ## 2. Changes
             - API image tag and digest updated in `apps/dont-starve-mz/kustomization.yaml`.
             - Web image tag and digest updated in `apps/dont-starve-mz/kustomization.yaml`.
+            - If this is the first app release, add the reviewed API, web, Kustomize, and Argo CD Application manifests with the published image references. The placeholder `pending` tags are never promoted.
 
             ## 3. Requested Extra
             None.
 
             ## 4. Validation
-            Both image pushes completed and returned registry digests. GitOps status checks will run on this pull request.
+            Both image pushes completed and returned registry digests. The GitOps `syntax`, `secrets`, and `head-is-dev` checks will run on this pull request.
 
             ## 5. Operating Impact and Recovery
-            The PR targets GitOps `dev` and does not change the live Argo CD source until a later `dev` to `main` promotion. Reverting the image reference changes restores the previous image identities without rebuilding them.
+            The PR targets GitOps `main`, which the root Argo CD Application tracks. After a person reviews and merges the PR, Argo CD can synchronize the app without a separate GitOps `dev` to `main` promotion for each image update. Reverting the image reference changes restores the previous image identities without rebuilding them.
 
             ## 6. Related Issues
-            Refs #36
+            ${{ steps.bootstrap.outputs.bootstrap == 'true' && 'Closes #36' || 'Refs #36' }}
