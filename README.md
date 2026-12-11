@@ -120,3 +120,35 @@ docker compose down -v
 - 화면은 이메일 회원가입·로그인을 사용합니다. 데모 로그인은 Kakao OAuth 로그인이 아니며 화면에서 호출하지 않는 API로 남아 있고, 하나의 고정된 로컬 데모 사용자를 사용합니다. `DEMO_AUTH_ENABLED=false`로 비활성화할 수 있습니다.
 - Kakao OAuth 자격 증명과 외부 정책 데이터 API는 아직 연결되어 있지 않습니다.
 - 기본 쿠키 설정은 localhost HTTP 개발용입니다. HTTPS 운영 환경에 배포하려면 `APP_COOKIE_SECURE=true`와 운영용 보안·인증 구성을 별도로 적용해야 합니다.
+
+## GitHub Actions 이미지 배포
+
+MVP 동안 `main`을 대상으로 한 앱 PR, 즉 `dev`에서 `main`으로 올리는 PR에서만 API와 웹 이미지를 게시하지 않고 빌드합니다.
+`dev` 대상 PR에서는 이 검사를 실행하지 않습니다.
+
+PR 검사에는 GHCR 쓰기 권한이나 GitOps 인증 정보가 전달되지 않습니다.
+
+앱 PR이 `main`에 병합되면 API와 웹 이미지를 소스 커밋의 짧은 SHA 태그로 GHCR에 게시하고, 각각의 digest를 기록합니다.
+
+그다음 두 이미지의 tag와 digest를 갱신하는 PR을 GitOps `main`에 엽니다.
+앱 Application과 workload manifests가 아직 `main`에 없으면 첫 이미지 PR에 게시된 image identity와 함께 추가합니다.
+
+`main` PR을 GitOps `head-is-dev` 필수 검사에서 통과시키려면 같은 저장소의 bot branch와 승인된 앱 manifest 경로만 허용하는 검사가 `main`에 반영돼 있어야 합니다.
+이 검사를 적용하는 초기 승격은 별도 준비 작업이며, GitOps ruleset의 required checks는 바꾸지 않습니다.
+
+자동화는 GitOps 브랜치에 직접 push하거나 생성된 PR을 자동 병합하지 않습니다.
+사람이 GitOps `main` PR을 병합하면 root Application이 변경을 발견해 Argo CD 동기화를 시작합니다.
+각 이미지 갱신마다 별도의 GitOps `dev` → `main` 승격은 필요하지 않습니다.
+
+### Actions 설정
+
+- Actions variable `GITOPS_APP_ID`에 GitHub App ID를 설정합니다.
+- Actions secret `GITOPS_APP_PRIVATE_KEY`에 해당 GitHub App의 private key를 설정합니다.
+- GitHub App 설치 범위는 `homeServer-gitOps` 저장소로 제한합니다.
+- 앱은 GitOps 저장소에서 `Contents: write`와 `Pull requests: write` 권한이 필요합니다.
+- 워크플로는 해당 저장소만 대상으로 최소 권한의 설치 토큰을 발급합니다.
+- GHCR 패키지의 공개 여부는 저장소 설정에서 별도로 관리합니다.
+
+GitHub App 설정이 없으면 이미지 게시 이후 GitOps PR 생성 작업은 실패합니다.
+
+설정을 추가한 뒤 실패한 workflow run을 다시 실행하면 GitOps PR을 만들 수 있습니다.

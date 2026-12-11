@@ -1,0 +1,166 @@
+name: Publish images and propose GitOps update
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dont-starve-mz-main-publish
+  cancel-in-progress: false
+
+jobs:
+  publish-images:
+    name: publish-images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_tag: ${{ steps.meta.outputs.image_tag }}
+      api_digest: ${{ steps.api.outputs.digest }}
+      web_digest: ${{ steps.web.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: docker/setup-buildx-action@v4.4.1
+      - id: meta
+        name: Derive image tag from source commit
+        run: printf 'image_tag=%s\n' "${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: api
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: ghcr.io/homeserver-paas/dont-starve-mz-api:${{ steps.meta.outputs.image_tag }}
+      - id: web
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./frontend-next
+          file: ./frontend-next/Dockerfile
+          push: true
+          build-args: |
+            API_URL=http://api:8080
+          tags: ghcr.io/homeserver-paas/dont-starve-mz-web:${{ steps.meta.outputs.image_tag }}
+
+  gitops-pr:
+    name: gitops-pr
+    needs: publish-images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Check GitOps App configuration
+        env:
+          GITOPS_APP_ID: ${{ vars.GITOPS_APP_ID }}
+          GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+        run: |
+          test -n "$GITOPS_APP_ID" || { printf '%s\n' 'Set the GITOPS_APP_ID Actions variable.' >&2; exit 1; }
+          test -n "$GITOPS_APP_PRIVATE_KEY" || { printf '%s\n' 'Set the GITOPS_APP_PRIVATE_KEY Actions secret.' >&2; exit 1; }
+      - id: gitops-app
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          app-id: ${{ vars.GITOPS_APP_ID }}
+          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+          owner: HomeServer-PaaS
+          repositories: homeServer-gitOps
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: HomeServer-PaaS/homeServer-gitOps
+          ref: main
+          token: ${{ steps.gitops-app.outputs.token }}
+          path: gitops
+          persist-credentials: false
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: HomeServer-PaaS/homeServer-gitOps
+          ref: 7a7cc3362742ad2aa59a81001571b3fa98e193bd
+          token: ${{ steps.gitops-app.outputs.token }}
+          path: gitops-bootstrap
+          persist-credentials: false
+      - id: bootstrap
+        name: Add app manifests on first image PR
+        run: |
+          set -euo pipefail
+          manifest_files=(
+            apps/dont-starve-mz/api.yaml
+            apps/dont-starve-mz/kustomization.yaml
+            apps/dont-starve-mz/web.yaml
+            argocd/apps/dont-starve-mz.yaml
+          )
+          if [[ -f gitops/argocd/apps/dont-starve-mz.yaml ]]; then
+            for file in "${manifest_files[@]}"; do
+              [[ -f "gitops/$file" ]] || { printf 'Incomplete app manifests on GitOps main: %s\n' "$file" >&2; exit 1; }
+            done
+            printf 'bootstrap=false\n' >> "$GITHUB_OUTPUT"
+          else
+            for file in "${manifest_files[@]}"; do
+              if [[ -e "gitops/$file" ]]; then
+                printf 'Partial app manifest set on GitOps main: %s\n' "$file" >&2
+                exit 1
+              fi
+              mkdir -p "gitops/$(dirname "$file")"
+              cp "gitops-bootstrap/$file" "gitops/$file"
+            done
+            printf 'bootstrap=true\n' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Update GitOps image references
+        env:
+          IMAGE_TAG: ${{ needs.publish-images.outputs.image_tag }}
+          API_DIGEST: ${{ needs.publish-images.outputs.api_digest }}
+          WEB_DIGEST: ${{ needs.publish-images.outputs.web_digest }}
+        run: |
+          python3 scripts/update_gitops_image_refs.py \
+            --manifest gitops/apps/dont-starve-mz/kustomization.yaml \
+            --tag "$IMAGE_TAG" \
+            --api-digest "$API_DIGEST" \
+            --web-digest "$WEB_DIGEST"
+      - uses: peter-evans/create-pull-request@v8.1.3
+        with:
+          token: ${{ steps.gitops-app.outputs.token }}
+          path: gitops
+          base: main
+          branch: chore/dont-starve-mz-image-update
+          add-paths: |
+            apps/dont-starve-mz/api.yaml
+            apps/dont-starve-mz/kustomization.yaml
+            apps/dont-starve-mz/web.yaml
+            argocd/apps/dont-starve-mz.yaml
+          commit-message: |
+            chore(deploy): update dont-starve-mz images to ${{ needs.publish-images.outputs.image_tag }} [deep]
+
+            Updates the API and web image identities; revert this commit to restore the previous tags and digests.
+          title: 'chore(deploy): update dont-starve-mz images to ${{ needs.publish-images.outputs.image_tag }} [deep]'
+          body: |
+            유형: deep (판정 근거: both images' SHA tags and digests change; the first release also adds the app manifests, and the GitOps PR remains open for human review.)
+
+            ## 1. Purpose
+            Update GitOps `main` after the application source revision is published to GHCR.
+
+            ## 2. Changes
+            - API image tag and digest updated in `apps/dont-starve-mz/kustomization.yaml`.
+            - Web image tag and digest updated in `apps/dont-starve-mz/kustomization.yaml`.
+            - If this is the first app release, add the reviewed API, web, Kustomize, and Argo CD Application manifests with the published image references. The placeholder `pending` tags are never promoted.
+
+            ## 3. Requested Extra
+            None.
+
+            ## 4. Validation
+            Both image pushes completed and returned registry digests. The GitOps `syntax`, `secrets`, and `head-is-dev` checks will run on this pull request.
+
+            ## 5. Operating Impact and Recovery
+            The PR targets GitOps `main`, which the root Argo CD Application tracks. After a person reviews and merges the PR, Argo CD can synchronize the app without a separate GitOps `dev` to `main` promotion for each image update. Reverting the image reference changes restores the previous image identities without rebuilding them.
+
+            ## 6. Related Issues
+            ${{ steps.bootstrap.outputs.bootstrap == 'true' && 'Closes #36' || 'Refs #36' }}
