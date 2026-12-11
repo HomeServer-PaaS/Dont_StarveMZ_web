@@ -8,17 +8,17 @@
 - 이메일 회원가입·로그인 및 로그아웃
 - 콘텐츠 찜하기·해제와 마이페이지 찜 목록
 - JWT HttpOnly 쿠키 인증과 상태 변경 요청의 CSRF 토큰 처리
-- MySQL 볼륨을 통한 사용자·찜 데이터 보존
+- PostgreSQL 볼륨을 통한 사용자·찜 데이터 보존
 
 ## 구성
 
 ```text
-브라우저 ──> Next.js ── /api (rewrites) ──> Spring Boot REST API ──> MySQL 8.4
+브라우저 ──> Next.js ── /api (rewrites) ──> Spring Boot REST API ──> PostgreSQL 17
 ```
 
 - **화면:** Next.js 16, React 19, TypeScript (`frontend-next/`)
 - **API:** Java 21, Spring Boot 3.5, Spring Security, Spring Data JPA (Hibernate)
-- **데이터베이스:** MySQL 8.4
+- **데이터베이스:** PostgreSQL 17
 - **실행:** Docker Compose
 
 브라우저는 항상 같은 출처의 `/api` 경로만 호출하고, Next.js 서버가 `next.config.ts`의 `rewrites()`로 이 요청을 API(`API_URL`)에 전달합니다.
@@ -30,7 +30,7 @@
 ## 실행 준비
 
 - Docker Engine과 Docker Compose v2.20.3 이상
-- 이 저장소와 로컬 DB 프로젝트가 형제 디렉터리로 배치되어 있어야 합니다. `compose.yaml`은 `../local test 목적 DB Container/docker-compose.yml`을 포함하고, DB 프로젝트의 `init/` SQL로 스키마와 샘플 데이터를 초기화합니다. 경로를 바꿔 배치했다면 `compose.yaml`의 `include.path`도 함께 수정하세요.
+- 별도 DB 프로젝트는 필요 없습니다. `compose.yaml`의 `postgres` 서비스가 DB를 띄우고, 처음 만들 때 `db/guljima-mz-portal-local.sql`(스키마와 샘플 5건)과 `db/dummy-contents.sql`(더미 콘텐츠 15건)을 이 순서로 실행합니다.
 
 저장소 루트에서 환경 파일을 만들고 값을 설정합니다.
 
@@ -46,10 +46,9 @@ openssl rand -hex 32
 
 | 변수 | 용도 | 기본값 |
 | --- | --- | --- |
-| `MYSQL_ROOT_PASSWORD` | MySQL root 비밀번호 | 필수 설정 |
-| `MYSQL_DATABASE` | 애플리케이션 DB 이름 | `guljima_mz_portal` |
-| `MYSQL_USER` / `MYSQL_PASSWORD` | API의 DB 접속 계정 | `portal_app` / 필수 설정 |
-| `MYSQL_PORT` | 호스트에 공개할 MySQL 포트 | `3306` |
+| `POSTGRES_DB` | 애플리케이션 DB 이름 | `guljima_mz_portal` |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD` | DB 계정(API의 접속 계정) | `portal_app` / 필수 설정 |
+| `POSTGRES_PORT` | 호스트에 공개할 PostgreSQL 포트 | `5432` |
 | `JWT_SECRET` | 로그인 JWT 서명 키, 32바이트 이상 | 필수 설정 |
 | `DEMO_AUTH_ENABLED` | 로컬 데모 로그인 활성화 | `true` |
 | `APP_COOKIE_SECURE` | JWT 쿠키의 Secure 옵션 | `false` |
@@ -107,7 +106,7 @@ API가 다른 주소에서 실행 중이면 `API_URL=http://<주소>:<포트> np
 docker compose down
 ```
 
-DB까지 완전히 삭제하고 초기 상태로 되돌릴 때만 다음 명령을 실행하세요. 이 명령은 로컬 MySQL 볼륨의 데이터를 삭제합니다.
+DB까지 완전히 삭제하고 초기 상태로 되돌릴 때만 다음 명령을 실행하세요. 이 명령은 로컬 PostgreSQL 볼륨의 데이터를 삭제합니다.
 
 ```bash
 docker compose down -v
