@@ -3,7 +3,6 @@ name: App image CI
 on:
   pull_request:
     branches:
-      - dev
       - main
 
 permissions:

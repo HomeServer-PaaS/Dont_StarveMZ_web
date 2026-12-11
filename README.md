@@ -123,7 +123,8 @@ docker compose down -v
 
 ## GitHub Actions 이미지 배포
 
-`dev` 또는 `main`을 대상으로 한 앱 PR에서는 API와 웹 이미지를 게시하지 않고 빌드합니다.
+MVP 동안 `main`을 대상으로 한 앱 PR, 즉 `dev`에서 `main`으로 올리는 PR에서만 API와 웹 이미지를 게시하지 않고 빌드합니다.
+`dev` 대상 PR에서는 이 검사를 실행하지 않습니다.
 
 PR 검사에는 GHCR 쓰기 권한이나 GitOps 인증 정보가 전달되지 않습니다.
 
