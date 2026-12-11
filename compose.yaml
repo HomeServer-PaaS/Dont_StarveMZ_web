@@ -1,23 +1,40 @@
 name: guljima-mz-portal
-include:
-  - path: ../local test 목적 DB Container/docker-compose.yml
-    env_file: .env
-
 services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-guljima_mz_portal}
+      POSTGRES_USER: ${POSTGRES_USER:-portal_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      # Run only when the data directory is first created, in file-name order.
+      - ./db/guljima-mz-portal-local.sql:/docker-entrypoint-initdb.d/01-schema-and-sample.sql:ro
+      - ./db/dummy-contents.sql:/docker-entrypoint-initdb.d/02-dummy-contents.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    restart: unless-stopped
+
   api:
     build:
       context: ./backend
     environment:
-      MYSQL_HOST: mysql
-      MYSQL_PORT: "3306"
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-guljima_mz_portal}
-      MYSQL_USER: ${MYSQL_USER:-portal_app}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD in .env}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-guljima_mz_portal}
+      POSTGRES_USER: ${POSTGRES_USER:-portal_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       DEMO_AUTH_ENABLED: ${DEMO_AUTH_ENABLED:-true}
       APP_COOKIE_SECURE: ${APP_COOKIE_SECURE:-false}
     depends_on:
-      mysql:
+      postgres:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8080/api/health"]
@@ -44,3 +61,6 @@ services:
       retries: 6
       start_period: 5s
     restart: unless-stopped
+
+volumes:
+  postgres_data:

@@ -1,11 +1,9 @@
 -- 화면 확인용 더미 콘텐츠 15건을 추가한다.
 -- 기존 데이터는 지우지 않으며, 여러 번 실행해도 같은 글(source_item_id)은 한 번만 들어간다.
+-- compose.yaml의 postgres 서비스가 guljima-mz-portal-local.sql 다음(02번)으로 실행한다.
 -- 모두 가짜 글이다. 실제 정책이나 금융상품 정보를 넣지 않는다.
-SET NAMES utf8mb4;
-USE guljima_mz_portal;
-
 INSERT INTO content (source_code, source_item_id, title, category, summary, body, source_url, is_published, approved_at, updated_at)
-SELECT 'LOCAL_DEMO', d.item_id, d.title, d.category, d.summary, CONCAT(d.body, '\n\n이 글은 화면 확인용 가짜 데이터입니다.'), NULL, TRUE, d.written_at, d.written_at
+SELECT 'LOCAL_DEMO', d.item_id, d.title, d.category, d.summary, CONCAT(REPLACE(d.body, '\n', chr(10)), chr(10), chr(10), '이 글은 화면 확인용 가짜 데이터입니다.'), NULL, TRUE, CAST(d.written_at AS TIMESTAMP), CAST(d.written_at AS TIMESTAMP)
 FROM (
     SELECT 'dummy-001' AS item_id, '식비' AS category, '[샘플] 냉장고 파먹기 일주일 도전' AS title, '장보기 전에 냉장고부터 비우는 방법이에요.' AS summary, '냉장고에 남은 재료를 먼저 적어 보세요.\n유통기한이 가까운 재료로 이틀 치 메뉴를 정하고, 모자란 것만 사면 돼요.' AS body, '2026-12-05 09:00:00' AS written_at
     UNION ALL SELECT 'dummy-002', '식비', '[샘플] 자취생 일주일 식단 짜기', '재료 다섯 가지로 일곱 끼를 준비해요.', '달걀, 두부, 양파, 김치, 밥을 기본으로 잡아 보세요.\n같은 재료를 볶음, 찌개, 덮밥으로 바꾸면 질리지 않아요.', '2026-12-05 10:00:00'
@@ -25,8 +23,7 @@ FROM (
 ) AS d
 WHERE NOT EXISTS (
     SELECT 1 FROM content c
-    -- 테이블의 문자 집합(utf8mb3, utf8mb4)에 상관없이 비교하도록 바이트로 비교한다.
-    WHERE c.source_code = 'LOCAL_DEMO' AND CAST(c.source_item_id AS BINARY) = CAST(d.item_id AS BINARY)
+    WHERE c.source_code = 'LOCAL_DEMO' AND c.source_item_id = d.item_id
 );
 
 SELECT category AS 분류, COUNT(*) AS 글수 FROM content WHERE is_published = TRUE GROUP BY category;

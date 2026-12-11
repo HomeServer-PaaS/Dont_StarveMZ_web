@@ -22,7 +22,7 @@ public class PortalUser {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long userId;
 
-    // VARCHAR, because Hibernate would otherwise expect a MySQL ENUM column.
+    // Stored as VARCHAR so the column is a plain string, not a database-specific enum type.
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)
