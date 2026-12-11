@@ -1,0 +1,128 @@
+name: Publish images and propose GitOps update
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dont-starve-mz-main-publish
+  cancel-in-progress: false
+
+jobs:
+  publish-images:
+    name: publish-images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_tag: ${{ steps.meta.outputs.image_tag }}
+      api_digest: ${{ steps.api.outputs.digest }}
+      web_digest: ${{ steps.web.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: docker/setup-buildx-action@v6.1.0
+      - id: meta
+        name: Derive image tag from source commit
+        run: printf 'image_tag=%s\n' "${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: api
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./backend
+          file: ./backend/Dockerfile
+          push: true
+          tags: ghcr.io/homeserver-paas/dont-starve-mz-api:${{ steps.meta.outputs.image_tag }}
+      - id: web
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: ./frontend-next
+          file: ./frontend-next/Dockerfile
+          push: true
+          build-args: |
+            API_URL=http://api:8080
+          tags: ghcr.io/homeserver-paas/dont-starve-mz-web:${{ steps.meta.outputs.image_tag }}
+
+  gitops-pr:
+    name: gitops-pr
+    needs: publish-images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Check GitOps App configuration
+        env:
+          GITOPS_APP_ID: ${{ vars.GITOPS_APP_ID }}
+          GITOPS_APP_PRIVATE_KEY: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+        run: |
+          test -n "$GITOPS_APP_ID" || { printf '%s\n' 'Set the GITOPS_APP_ID Actions variable.' >&2; exit 1; }
+          test -n "$GITOPS_APP_PRIVATE_KEY" || { printf '%s\n' 'Set the GITOPS_APP_PRIVATE_KEY Actions secret.' >&2; exit 1; }
+      - id: gitops-app
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          app-id: ${{ vars.GITOPS_APP_ID }}
+          private-key: ${{ secrets.GITOPS_APP_PRIVATE_KEY }}
+          owner: HomeServer-PaaS
+          repositories: homeServer-gitOps
+          permission-contents: write
+          permission-pull-requests: write
+      - uses: actions/checkout@v7.0.1
+        with:
+          repository: HomeServer-PaaS/homeServer-gitOps
+          ref: dev
+          token: ${{ steps.gitops-app.outputs.token }}
+          path: gitops
+          persist-credentials: false
+      - name: Update GitOps image references
+        env:
+          IMAGE_TAG: ${{ needs.publish-images.outputs.image_tag }}
+          API_DIGEST: ${{ needs.publish-images.outputs.api_digest }}
+          WEB_DIGEST: ${{ needs.publish-images.outputs.web_digest }}
+        run: |
+          python3 scripts/update_gitops_image_refs.py \
+            --manifest gitops/apps/dont-starve-mz/kustomization.yaml \
+            --tag "$IMAGE_TAG" \
+            --api-digest "$API_DIGEST" \
+            --web-digest "$WEB_DIGEST"
+      - uses: peter-evans/create-pull-request@v8.1.3
+        with:
+          token: ${{ steps.gitops-app.outputs.token }}
+          path: gitops
+          base: dev
+          branch: chore/dont-starve-mz-image-update
+          add-paths: apps/dont-starve-mz/kustomization.yaml
+          commit-message: |
+            chore(deploy): update dont-starve-mz images to ${{ needs.publish-images.outputs.image_tag }} [deep]
+
+            Updates the API and web image identities; revert this commit to restore the previous tags and digests.
+          title: 'chore(deploy): update dont-starve-mz images to ${{ needs.publish-images.outputs.image_tag }} [deep]'
+          body: |
+            유형: deep (판정 근거: both images' SHA tags and digests change in the deployment overlay; the GitOps PR remains open for review.)
+
+            ## 1. Purpose
+            Update the GitOps image references after the application source revision was published to GHCR.
+
+            ## 2. Changes
+            - API image tag and digest updated in `apps/dont-starve-mz/kustomization.yaml`.
+            - Web image tag and digest updated in `apps/dont-starve-mz/kustomization.yaml`.
+
+            ## 3. Requested Extra
+            None.
+
+            ## 4. Validation
+            Both image pushes completed and returned registry digests. GitOps status checks will run on this pull request.
+
+            ## 5. Operating Impact and Recovery
+            The PR targets GitOps `dev` and does not change the live Argo CD source until a later `dev` to `main` promotion. Reverting the image reference changes restores the previous image identities without rebuilding them.
+
+            ## 6. Related Issues
+            Refs #36
