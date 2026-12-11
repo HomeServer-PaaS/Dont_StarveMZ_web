@@ -45,7 +45,6 @@ mysql_data/
 **/build/
 **/target/
 **/node_modules/
-frontend/dist/
 
 # Local IDE and operating system files
 .idea/
