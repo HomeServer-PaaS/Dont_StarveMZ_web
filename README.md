@@ -130,11 +130,15 @@ PR 검사에는 GHCR 쓰기 권한이나 GitOps 인증 정보가 전달되지 �
 
 앱 PR이 `main`에 병합되면 API와 웹 이미지를 소스 커밋의 짧은 SHA 태그로 GHCR에 게시하고, 각각의 digest를 기록합니다.
 
-그다음 GitOps 저장소의 `dev`를 대상으로 두 이미지의 tag와 digest를 함께 바꾸는 PR을 엽니다.
+그다음 두 이미지의 tag와 digest를 갱신하는 PR을 GitOps `main`에 엽니다.
+앱 Application과 workload manifests가 아직 `main`에 없으면 첫 이미지 PR에 게시된 image identity와 함께 추가합니다.
 
-자동화는 GitOps `dev`에 직접 push하거나 생성된 PR을 자동 병합하지 않습니다.
+`main` PR을 GitOps `head-is-dev` 필수 검사에서 통과시키려면 같은 저장소의 bot branch와 승인된 앱 manifest 경로만 허용하는 검사가 `main`에 반영돼 있어야 합니다.
+이 검사를 적용하는 초기 승격은 별도 준비 작업이며, GitOps ruleset의 required checks는 바꾸지 않습니다.
 
-GitOps root Application은 `main`을 추적하므로, GitOps PR이 `dev`에 병합된 것만으로는 라이브 클러스터가 변경되지 않습니다.
+자동화는 GitOps 브랜치에 직접 push하거나 생성된 PR을 자동 병합하지 않습니다.
+사람이 GitOps `main` PR을 병합하면 root Application이 변경을 발견해 Argo CD 동기화를 시작합니다.
+각 이미지 갱신마다 별도의 GitOps `dev` → `main` 승격은 필요하지 않습니다.
 
 ### Actions 설정
 
