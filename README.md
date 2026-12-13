@@ -56,6 +56,16 @@ openssl rand -hex 32
 
 `.env`에는 비밀값을 넣고 Git에는 커밋하지 마세요. `.env.example`은 변수 이름과 형식만 제공합니다.
 
+## DB 스키마 변경
+
+PostgreSQL용 버전별 SQL은 `backend/src/main/resources/db/migration/`에 둡니다. API 이미지의 JAR에 포함되며, 컨테이너가 시작할 때 Flyway가 미적용 변경을 실행한 후 JPA가 스키마를 검증합니다. V1은 빈 DB에 앱 테이블만 만들고 샘플 데이터는 넣지 않습니다. 과거 `db/migrations/`의 MySQL 파일은 Flyway 대상이 아닙니다.
+
+로컬 Compose는 기존 초기화 SQL로 스키마와 샘플 데이터를 만든 뒤 API를 시작합니다. 이 경우에만 `FLYWAY_BASELINE_ON_MIGRATE=true`로 기존 스키마를 버전 1로 등록합니다. 로컬 Compose에서는 DB 생성 계정을 Flyway에도 사용하며, 이후 새 버전 SQL이 추가되면 기존 볼륨에도 적용됩니다. 로컬 DB가 이미 있다면 스키마가 V1과 같은지 확인한 후 실행하세요.
+
+기존 운영 DB는 자동으로 기준 버전을 설정하지 않습니다. **첫 배포 전** 실제 테이블·데이터를 V1과 대조하고 백업을 확인한 다음, 운영자가 Flyway의 `baseline` 명령으로 버전 1을 명시적으로 등록해야 합니다. 구조가 다르면 먼저 차이를 분석해 이행 방법을 정하세요. 배포 설정에서 마이그레이션 권한이 있는 DB 계정의 `FLYWAY_USER`·`FLYWAY_PASSWORD`를 Kubernetes Secret의 키에서 API 컨테이너 환경변수로 주입해야 합니다. 앱의 `POSTGRES_USER`·`POSTGRES_PASSWORD`는 기존 데이터 조회·쓰기 계정으로 유지합니다. 비밀번호 값을 저장소·이미지·명령 기록에 넣지 마세요. Secret 주입이 준비되기 전에는 새 API 이미지를 배포하지 마세요.
+
+기존 API와 새 API가 함께 실행되는 동안에는 이전 코드와 호환되는 스키마 변경을 먼저 적용하세요. 컬럼 삭제와 이름 변경은 이전 API가 내려간 뒤 별도 배포로 진행합니다.
+
 ## 실행
 
 ```bash
