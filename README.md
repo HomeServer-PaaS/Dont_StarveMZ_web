@@ -126,6 +126,10 @@ docker compose down -v
 
 초기 SQL은 DB 볼륨이 처음 만들어질 때만 적용됩니다. SQL을 수정해도 기존 볼륨에는 자동으로 다시 적용되지 않습니다.
 
+## Crawler 검토 대기 테이블
+
+`crawler_posting_record`는 Flyway `V3__create_crawler_posting_record.sql`로 생성하며 API 시작 시 Flyway가 적용합니다. 기존 운영 DB에는 V1 baseline과 외부 Flyway Secret을 먼저 준비해야 합니다. 전용 `crawler_writer` 권한과 Flyway·Crawler Secret, 운영 적용 및 검증 순서는 [`db/operations/crawler-posting-record.md`](db/operations/crawler-posting-record.md)를 따르세요. `db/guljima-mz-portal-local.sql`은 로컬 DB를 처음 만들 때만 쓰는 초기화 파일이며 운영 마이그레이션으로 사용하지 않습니다.
+
 ## 현재 범위와 제한
 
 - `LOCAL_DEMO`로 표시되는 화면 콘텐츠는 기능 확인용 가짜 데이터입니다. 실제 정책, 금융상품, 자격 조건이나 지원 금액을 안내하지 않습니다.
