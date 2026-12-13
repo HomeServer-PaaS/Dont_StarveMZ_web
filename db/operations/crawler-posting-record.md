@@ -50,3 +50,14 @@ Never enable the schedule when the baseline, migration, role grants, runtime Sec
 `crawler_writer` has only `CONNECT` to this database, `USAGE` on `public`, column-level `INSERT` and `UPDATE` for crawler-owned fields, column-level `SELECT` for the upsert key and returned ID, and `USAGE` on the identity sequence. It cannot write or read `review_status`, read `content`, `portal_user` or `favorite`, perform DDL, or receive table-wide write privileges. Review and publication remain a separate human-controlled workflow.
 
 To rotate the Crawler password, set a new value with `\password crawler_writer`, update the external Crawler Secret using the approved secret-management procedure, and verify a newly created one-off Job before resuming scheduled work. Flyway credential rotation is separate and must preserve the API startup requirement for both Flyway keys.
+
+## Test-only: publish straight into `content`
+
+While there is no approval step, the Crawler can publish into `content` in the same transaction as the staging row. This is test-only and off by default (`CRAWLER_PUBLISH_CONTENT` unset).
+
+1. Flyway V4 adds `uk_content_source_item` on `(source_code, source_item_id)`. It fails if existing `content` rows already repeat a pair, so check for duplicates first.
+2. Apply `db/operations/crawler-content-publish-grant.sql` as a database administrator after the role exists. It grants column-scoped `INSERT`, `UPDATE`, and `SELECT` on `content` and sequence usage. `is_published` and `approved_at` are insert-only, so an operator's unpublish is not undone by a later crawl.
+3. Set `CRAWLER_PUBLISH_CONTENT=true` on the Crawler Job.
+4. To end the test, unset the variable and run `db/operations/crawler-content-publish-revoke.sql`.
+
+`verify-crawler-posting-record-role.sql` expects `crawler_writer` to be unable to read `content`, so it fails while the grant is applied. Run it after the revoke.
