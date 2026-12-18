@@ -4,6 +4,21 @@ export type Me = {
   mode: string;
 };
 
+export type ContentDetails = {
+  schemaVersion: number;
+  eligibility: string[];
+  benefits: Array<{ label: string; value: string }>;
+  period: {
+    startDate: string | null;
+    endDate: string | null;
+    displayText: string | null;
+  };
+  conditions: string[];
+  application: { method: string | null; steps: string[] };
+  documents: string[];
+  cautions: string[];
+};
+
 export type Content = {
   contentId: number;
   sourceCode: string;
@@ -12,6 +27,7 @@ export type Content = {
   summary: string;
   body: string;
   sourceUrl: string | null;
+  details: ContentDetails | null;
 };
 
 export class ApiError extends Error {

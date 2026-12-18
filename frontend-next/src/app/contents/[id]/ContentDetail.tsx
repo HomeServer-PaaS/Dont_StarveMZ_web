@@ -16,9 +16,102 @@ import {
   getMe,
   messageOf,
   type Content,
+  type ContentDetails,
   type Me,
 } from "@/lib/api";
 import { useFavorites } from "@/lib/useFavorites";
+
+function hasStructuredDetails(details: ContentDetails | null): details is ContentDetails {
+  if (!details || details.schemaVersion !== 1) return false;
+  return (
+    details.eligibility.length > 0 ||
+    details.benefits.length > 0 ||
+    details.period.startDate !== null ||
+    details.period.endDate !== null ||
+    details.period.displayText !== null ||
+    details.conditions.length > 0 ||
+    details.application.method !== null ||
+    details.application.steps.length > 0 ||
+    details.documents.length > 0 ||
+    details.cautions.length > 0
+  );
+}
+
+function DetailList({
+  id,
+  title,
+  items,
+}: {
+  id: string;
+  title: string;
+  items: string[];
+}) {
+  if (items.length === 0) return null;
+
+  return (
+    <section className={styles.detailSection} aria-labelledby={id}>
+      <h2 id={id} className={styles.detailTitle}>
+        {title}
+      </h2>
+      <ul className={styles.detailList}>
+        {items.map((item, index) => (
+          <li key={`${id}-${index}`}>{item}</li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function StructuredDetails({ details }: { details: ContentDetails }) {
+  const periodItems = details.period.displayText
+    ? [details.period.displayText]
+    : [details.period.startDate, details.period.endDate].filter(
+        (value): value is string => value !== null,
+      );
+  const applicationSteps = details.application.steps;
+
+  return (
+    <div className={styles.details}>
+      <DetailList id="content-eligibility" title="대상" items={details.eligibility} />
+      {details.benefits.length > 0 && (
+        <section className={styles.detailSection} aria-labelledby="content-benefits">
+          <h2 id="content-benefits" className={styles.detailTitle}>
+            혜택
+          </h2>
+          <ul className={styles.benefitList}>
+            {details.benefits.map((benefit, index) => (
+              <li className={styles.benefitItem} key={`${benefit.label}-${index}`}>
+                <span className={styles.benefitLabel}>{benefit.label}</span>
+                <span className={styles.benefitValue}>{benefit.value}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <DetailList id="content-period" title="기간" items={periodItems} />
+      <DetailList id="content-conditions" title="조건" items={details.conditions} />
+      {(details.application.method !== null || applicationSteps.length > 0) && (
+        <section className={styles.detailSection} aria-labelledby="content-application">
+          <h2 id="content-application" className={styles.detailTitle}>
+            신청 방법
+          </h2>
+          {details.application.method !== null && (
+            <p className={styles.detailParagraph}>{details.application.method}</p>
+          )}
+          {applicationSteps.length > 0 && (
+            <ol className={styles.detailList}>
+              {applicationSteps.map((step, index) => (
+                <li key={`application-${index}`}>{step}</li>
+              ))}
+            </ol>
+          )}
+        </section>
+      )}
+      <DetailList id="content-documents" title="준비 서류" items={details.documents} />
+      <DetailList id="content-cautions" title="유의사항" items={details.cautions} />
+    </div>
+  );
+}
 
 async function fetchDetail(id: string) {
   const [me, content] = await Promise.all([getMe(), getContent(id)]);
@@ -101,6 +194,7 @@ export function ContentDetail() {
 
   const favorite = favorites.ids.has(content.contentId);
   const sourceUrl = /^https?:\/\//.test(content.sourceUrl ?? "") ? content.sourceUrl : null;
+  const structuredDetails = hasStructuredDetails(content.details) ? content.details : null;
 
   return (
     <Screen wide top={top}>
@@ -110,7 +204,19 @@ export function ContentDetail() {
       </p>
       <h1 className={screen.title}>{content.title}</h1>
       <p className={screen.lead}>{content.summary}</p>
-      <p className={styles.article}>{content.body}</p>
+      {structuredDetails ? (
+        <>
+          <StructuredDetails details={structuredDetails} />
+          <section className={styles.detailSection} aria-labelledby="content-body-heading">
+            <h2 id="content-body-heading" className={styles.detailTitle}>
+              상세 안내
+            </h2>
+            <p className={styles.article}>{content.body}</p>
+          </section>
+        </>
+      ) : (
+        <p className={styles.article}>{content.body}</p>
+      )}
       {content.sourceCode === "LOCAL_DEMO" ? (
         <p className={styles.note}>실제 정책이나 금융상품 정보가 아니에요.</p>
       ) : (

@@ -14,7 +14,8 @@ public record ContentResponse(
     String sourceUrl,
     Boolean isPublished,
     LocalDateTime approvedAt,
-    LocalDateTime updatedAt
+    LocalDateTime updatedAt,
+    ContentDetails details
 ) {
     public static ContentResponse from(Content content) {
         return new ContentResponse(
@@ -28,7 +29,10 @@ public record ContentResponse(
             content.getSourceUrl(),
             content.getIsPublished(),
             content.getApprovedAt(),
-            content.getUpdatedAt()
+            content.getUpdatedAt(),
+            content.getDetails() != null && content.getDetails().schemaVersion() != null
+                ? content.getDetails()
+                : null
         );
     }
 }

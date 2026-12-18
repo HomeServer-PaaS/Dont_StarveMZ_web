@@ -13,6 +13,7 @@ GRANT INSERT (
     category,
     summary,
     body,
+    details,
     source_url,
     is_published,
     approved_at,
@@ -25,6 +26,7 @@ GRANT UPDATE (
     category,
     summary,
     body,
+    details,
     source_url,
     updated_at
 ) ON TABLE public.content TO crawler_writer;
