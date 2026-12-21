@@ -19,6 +19,10 @@ public class PortalUserService {
         return portalUserRepository.findById(userId);
     }
 
+    public boolean isActive(long userId) {
+        return portalUserRepository.existsByUserIdAndStatus(userId, UserStatus.ACTIVE);
+    }
+
     public Optional<PortalUser> findByEmail(String email) {
         return portalUserRepository.findByProviderAndLoginId(LoginProvider.EMAIL, email);
     }
