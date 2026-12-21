@@ -1,6 +1,6 @@
-/** Where to send someone who must log in, returning to the current page afterwards. */
-export function loginPath(): string {
-  return `/login?next=${encodeURIComponent(window.location.pathname)}`;
+/** Where to send someone who must log in, returning to `path` or the current page afterwards. */
+export function loginPath(path = window.location.pathname): string {
+  return `/login?next=${encodeURIComponent(path)}`;
 }
 
 /** The page to open after logging in. Only paths within this site are allowed. */

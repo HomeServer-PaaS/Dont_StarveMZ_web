@@ -3,18 +3,27 @@ import type { ReactNode } from "react";
 import styles from "./Screen.module.css";
 
 export function Screen({
-  top,
+  back,
+  nav,
   wide = false,
   children,
 }: {
-  top?: ReactNode;
+  /** A BackLink or BackButton. */
+  back?: ReactNode;
+  nav?: ReactNode;
   /** For pages to read or scroll through, rather than forms. */
   wide?: boolean;
   children: ReactNode;
 }) {
   return (
     <main className={wide ? `${styles.screen} ${styles.wide}` : styles.screen}>
-      <div className={styles.top}>{top}</div>
+      <div className={styles.top}>
+        {back}
+        <Link className={styles.brand} href="/">
+          굶지마MZ
+        </Link>
+        {nav}
+      </div>
       {children}
     </main>
   );
