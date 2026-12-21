@@ -7,6 +7,7 @@ import { Button, ButtonLink } from "@/components/Button";
 import { CategoryIcon } from "@/components/CategoryIcon";
 import { ContentListPlaceholder } from "@/components/ContentList";
 import styles from "@/components/Contents.module.css";
+import { DeadlineLabel } from "@/components/DeadlineLabel";
 import { BackButton, Screen } from "@/components/Screen";
 import screen from "@/components/Screen.module.css";
 import {
@@ -19,6 +20,7 @@ import {
   type ContentDetails,
   type Me,
 } from "@/lib/api";
+import { deadlineOf, periodText } from "@/lib/period";
 import { useFavorites } from "@/lib/useFavorites";
 
 function hasStructuredDetails(details: ContentDetails | null): details is ContentDetails {
@@ -26,9 +28,7 @@ function hasStructuredDetails(details: ContentDetails | null): details is Conten
   return (
     details.eligibility.length > 0 ||
     details.benefits.length > 0 ||
-    details.period.startDate !== null ||
-    details.period.endDate !== null ||
-    details.period.displayText !== null ||
+    periodText(details.period) !== null ||
     details.conditions.length > 0 ||
     details.application.method !== null ||
     details.application.steps.length > 0 ||
@@ -63,11 +63,7 @@ function DetailList({
 }
 
 function StructuredDetails({ details }: { details: ContentDetails }) {
-  const periodItems = details.period.displayText
-    ? [details.period.displayText]
-    : [details.period.startDate, details.period.endDate].filter(
-        (value): value is string => value !== null,
-      );
+  const period = periodText(details.period);
   const applicationSteps = details.application.steps;
 
   return (
@@ -88,7 +84,14 @@ function StructuredDetails({ details }: { details: ContentDetails }) {
           </ul>
         </section>
       )}
-      <DetailList id="content-period" title="기간" items={periodItems} />
+      {period && (
+        <section className={styles.detailSection} aria-labelledby="content-period">
+          <h2 id="content-period" className={styles.detailTitle}>
+            기간
+          </h2>
+          <p className={styles.detailParagraph}>{period}</p>
+        </section>
+      )}
       <DetailList id="content-conditions" title="조건" items={details.conditions} />
       {(details.application.method !== null || applicationSteps.length > 0) && (
         <section className={styles.detailSection} aria-labelledby="content-application">
@@ -195,12 +198,14 @@ export function ContentDetail() {
   const favorite = favorites.ids.has(content.contentId);
   const sourceUrl = /^https?:\/\//.test(content.sourceUrl ?? "") ? content.sourceUrl : null;
   const structuredDetails = hasStructuredDetails(content.details) ? content.details : null;
+  const deadline = structuredDetails && deadlineOf(structuredDetails.period);
 
   return (
     <Screen wide top={top}>
       <p className={styles.category}>
         <CategoryIcon category={content.category} />
         {content.category}
+        {deadline && deadline.status !== "open" && <DeadlineLabel deadline={deadline} />}
       </p>
       <h1 className={screen.title}>{content.title}</h1>
       <p className={screen.lead}>{content.summary}</p>
