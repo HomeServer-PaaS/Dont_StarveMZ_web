@@ -1,11 +1,14 @@
 package kr.co.guljima.portal.domain.content;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "content")
@@ -21,6 +24,11 @@ public class Content {
     private String summary;
     private String body;
     private String sourceUrl;
+
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb", nullable = false)
+    private ContentDetails details;
+
     private Boolean isPublished;
     private LocalDateTime approvedAt;
     private LocalDateTime updatedAt;
@@ -36,6 +44,7 @@ public class Content {
     public String getSummary() { return summary; }
     public String getBody() { return body; }
     public String getSourceUrl() { return sourceUrl; }
+    public ContentDetails getDetails() { return details; }
     public Boolean getIsPublished() { return isPublished; }
     public LocalDateTime getApprovedAt() { return approvedAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
