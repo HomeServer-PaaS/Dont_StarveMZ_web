@@ -2,6 +2,7 @@ package kr.co.guljima.portal.domain.content;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.List;
+import java.util.Objects;
 
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record ContentDetails(
@@ -14,6 +15,9 @@ public record ContentDetails(
     List<String> documents,
     List<String> cautions
 ) {
+    /** The only version of the JSON contract this API understands. */
+    static final int SCHEMA_VERSION = 1;
+
     public ContentDetails {
         eligibility = immutableOrEmpty(eligibility);
         benefits = immutableOrEmpty(benefits);
@@ -25,7 +29,7 @@ public record ContentDetails(
     }
 
     private static <T> List<T> immutableOrEmpty(List<T> values) {
-        return values == null ? List.of() : List.copyOf(values);
+        return values == null ? List.of() : values.stream().filter(Objects::nonNull).toList();
     }
 
     public record Benefit(String label, String value) {
