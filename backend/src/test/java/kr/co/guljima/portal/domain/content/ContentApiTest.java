@@ -7,30 +7,16 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import kr.co.guljima.portal.H2ApiTest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 
-/**
- * Runs the public content API against in-memory H2. The tables come from the JPA entities, so this
- * does not cover the Flyway migrations, which need PostgreSQL.
- */
-@SpringBootTest(properties = {
-    "spring.datasource.url=jdbc:h2:mem:content-api;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE",
-    "spring.datasource.driver-class-name=org.h2.Driver",
-    "spring.datasource.username=sa",
-    "spring.datasource.password=",
-    "spring.flyway.enabled=false",
-    "spring.jpa.hibernate.ddl-auto=create-drop",
-    "app.jwt.secret=test-only-secret-of-at-least-32-bytes"
-})
-@AutoConfigureMockMvc
+@H2ApiTest
 class ContentApiTest {
     private static final String VALID = """
         {"schemaVersion": 1, "eligibility": ["<대상 조건>"]}""";
