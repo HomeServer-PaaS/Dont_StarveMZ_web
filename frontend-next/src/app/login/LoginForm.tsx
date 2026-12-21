@@ -47,7 +47,7 @@ export function LoginForm() {
   }
 
   return (
-    <Screen top={<BackLink href="/" />}>
+    <Screen back={<BackLink href="/" />}>
       <form className={styles.body} onSubmit={submit} noValidate>
         <Bowl fill={0.5} />
         <h1 className={styles.title}>

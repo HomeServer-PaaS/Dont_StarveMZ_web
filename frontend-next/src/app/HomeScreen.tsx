@@ -1,17 +1,16 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { ContentList, ContentListPlaceholder } from "@/components/ContentList";
 import styles from "@/components/Contents.module.css";
+import { Nav } from "@/components/Nav";
 import { Screen } from "@/components/Screen";
 import screen from "@/components/Screen.module.css";
 import {
   getContents,
   getFavorites,
   getMe,
-  logout,
   messageOf,
   type Content,
   type Me,
@@ -33,7 +32,7 @@ export function HomeScreen() {
   const favorites = useFavorites(setProblem);
 
   function load() {
-    return fetchHome().then(
+    fetchHome().then(
       (loaded) => {
         favorites.replace(loaded.favorites);
         setMe(loaded.me);
@@ -50,15 +49,6 @@ export function HomeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function signOut() {
-    try {
-      await logout();
-      await load();
-    } catch (error) {
-      setProblem(messageOf(error));
-    }
-  }
-
   const categories = [ALL, ...new Set(contents?.map((content) => content.category))];
   const selected = categories.includes(category) ? category : ALL;
   const visible = contents?.filter((content) => selected === ALL || content.category === selected);
@@ -66,27 +56,7 @@ export function HomeScreen() {
   return (
     <Screen
       wide
-      top={
-        <div className={styles.bar}>
-          <span className={styles.brand}>굶지마MZ</span>
-          {me && (
-            <div className={styles.actions}>
-              <Link className={styles.action} href="/favorites">
-                내 찜
-              </Link>
-              {me.authenticated ? (
-                <button className={styles.action} type="button" onClick={signOut}>
-                  로그아웃
-                </button>
-              ) : (
-                <Link className={styles.action} href="/login">
-                  로그인
-                </Link>
-              )}
-            </div>
-          )}
-        </div>
-      }
+      nav={<Nav me={me} path="/" onSignedOut={load} onProblem={setProblem} />}
     >
       <h1 className={screen.title}>
         {me?.authenticated ? (

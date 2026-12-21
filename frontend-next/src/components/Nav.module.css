@@ -1,0 +1,28 @@
+.nav {
+  display: flex;
+  gap: 4px;
+  margin-right: -12px;
+  margin-left: auto;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.item:hover {
+  background: var(--field);
+}
+
+.item[aria-current="page"] {
+  color: var(--ink);
+}

@@ -123,7 +123,7 @@ export function SignupForm() {
 
   return (
     <Screen
-      top={
+      back={
         step === 0 ? (
           <BackLink href="/" />
         ) : (

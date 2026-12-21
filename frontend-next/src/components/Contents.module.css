@@ -1,41 +1,4 @@
 /* Pages for browsing contents: home, detail, favorites. */
-.bar {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.brand {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.actions {
-  display: flex;
-  gap: 4px;
-  margin-right: -12px;
-}
-
-.action {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-
-.action:hover {
-  background: var(--field);
-}
-
 .chips {
   display: flex;
   gap: 8px;

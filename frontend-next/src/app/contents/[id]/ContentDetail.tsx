@@ -8,6 +8,7 @@ import { CategoryIcon } from "@/components/CategoryIcon";
 import { ContentListPlaceholder } from "@/components/ContentList";
 import styles from "@/components/Contents.module.css";
 import { DeadlineLabel } from "@/components/DeadlineLabel";
+import { Nav } from "@/components/Nav";
 import { BackButton, Screen } from "@/components/Screen";
 import screen from "@/components/Screen.module.css";
 import {
@@ -141,6 +142,7 @@ export function ContentDetail() {
       (error) => {
         if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
           setMissing(true);
+          getMe().then(setMe, () => {});
         } else {
           setProblem(messageOf(error));
         }
@@ -153,16 +155,20 @@ export function ContentDetail() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  const top = (
+  const back = (
     <BackButton
       label="뒤로 가기"
       onClick={() => (window.history.length > 1 ? router.back() : router.push("/"))}
     />
   );
 
+  const nav = (
+    <Nav me={me} path={`/contents/${id}`} onSignedOut={load} onProblem={setProblem} />
+  );
+
   if (missing) {
     return (
-      <Screen top={top}>
+      <Screen back={back} nav={nav}>
         <div className={screen.body}>
           <Bowl fill={0} />
           <h1 className={screen.title}>없어진 글이에요</h1>
@@ -177,7 +183,7 @@ export function ContentDetail() {
 
   if (!content) {
     return (
-      <Screen wide top={top}>
+      <Screen wide back={back} nav={nav}>
         {problem ? (
           <div className={screen.body}>
             <h1 className={screen.title}>글을 불러오지 못했어요</h1>
@@ -201,7 +207,7 @@ export function ContentDetail() {
   const deadline = structuredDetails && deadlineOf(structuredDetails.period);
 
   return (
-    <Screen wide top={top}>
+    <Screen wide back={back} nav={nav}>
       <p className={styles.category}>
         <CategoryIcon category={content.category} />
         {content.category}
