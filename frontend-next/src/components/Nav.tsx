@@ -39,9 +39,18 @@ export function Nav({
         내 찜
       </Link>
       {me.authenticated ? (
-        <button className={styles.item} type="button" onClick={signOut}>
-          로그아웃
-        </button>
+        <>
+          <Link
+            className={styles.item}
+            href="/mypage"
+            aria-current={path === "/mypage" ? "page" : undefined}
+          >
+            내 정보
+          </Link>
+          <button className={styles.item} type="button" onClick={signOut}>
+            로그아웃
+          </button>
+        </>
       ) : (
         // Replacing keeps "back" from showing this page twice after logging in.
         <Link className={styles.item} href={loginPath(path)} replace={path !== "/"}>

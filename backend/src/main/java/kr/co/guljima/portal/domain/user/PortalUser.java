@@ -9,6 +9,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
+import java.time.LocalDateTime;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -44,6 +45,10 @@ public class PortalUser {
     @Column(nullable = false, length = 20)
     private UserStatus status;
 
+    /** Set by the database default when the row is inserted. */
+    @Column(insertable = false, updatable = false)
+    private LocalDateTime createdAt;
+
     protected PortalUser() {
     }
 
@@ -63,10 +68,26 @@ public class PortalUser {
         return new PortalUser(LoginProvider.DEMO, loginId, null, nickname);
     }
 
+    public void rename(String nickname) {
+        this.nickname = nickname;
+    }
+
+    /**
+     * Closes the account for good. The row stays for data that refers to it, but without personal
+     * information. Replacing the login ID also lets the same email sign up again.
+     */
+    public void withdraw() {
+        this.status = UserStatus.DELETED;
+        this.loginId = "withdrawn:" + userId;
+        this.passwordHash = null;
+        this.nickname = "탈퇴한 사용자";
+    }
+
     public Long getUserId() { return userId; }
     public LoginProvider getProvider() { return provider; }
     public String getLoginId() { return loginId; }
     public String getPasswordHash() { return passwordHash; }
     public String getNickname() { return nickname; }
     public UserStatus getStatus() { return status; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
 }

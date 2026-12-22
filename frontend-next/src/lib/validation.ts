@@ -1,4 +1,4 @@
-/** These mirror the backend's signup rules. Each returns an error message, or undefined if valid. */
+/** These mirror the backend's signup and profile rules. Each returns an error message, or undefined if valid. */
 
 export function checkEmail(value: string): string | undefined {
   const email = value.trim();
