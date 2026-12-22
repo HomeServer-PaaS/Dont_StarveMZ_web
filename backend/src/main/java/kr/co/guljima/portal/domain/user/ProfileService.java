@@ -26,7 +26,7 @@ public class ProfileService {
     @Transactional
     public ProfileResponse update(long userId, ProfileUpdateRequest request) {
         PortalUser user = lockEditable(userId);
-        user.rename(request.nickname());
+        user.editProfile(request.nickname(), request.interest());
         return ProfileResponse.of(user);
     }
 

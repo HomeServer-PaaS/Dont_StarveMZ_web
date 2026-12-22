@@ -27,7 +27,8 @@ public class EmailAuthService {
             return portalUserService.createWithEmail(
                 request.email(),
                 passwordEncoder.encode(request.password()),
-                request.nickname()
+                request.nickname(),
+                request.interest()
             );
         } catch (DataIntegrityViolationException takenConcurrently) {
             throw emailTaken();
