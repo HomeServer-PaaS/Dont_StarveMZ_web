@@ -190,6 +190,15 @@ export async function deleteReview(reviewId: number): Promise<void> {
   await change("DELETE", `/me/reviews/${reviewId}`);
 }
 
+/** Whether what was asked for does not exist. A malformed ID in the URL gives 400. */
+export function isMissing(error: unknown): boolean {
+  return error instanceof ApiError && (error.status === 404 || error.status === 400);
+}
+
+export function isSignedOut(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 401;
+}
+
 export function messageOf(error: unknown): string {
   return error instanceof ApiError ? error.message : REJECTED;
 }

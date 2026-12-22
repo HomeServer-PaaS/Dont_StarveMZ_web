@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Button, ButtonLink } from "@/components/Button";
 import { ContentListPlaceholder } from "@/components/ContentList";
 import { Nav } from "@/components/Nav";
+import { Problem } from "@/components/Problem";
 import { ReviewList } from "@/components/ReviewList";
 import { BackLink, Screen } from "@/components/Screen";
 import screen from "@/components/Screen.module.css";
@@ -31,18 +32,12 @@ export function ReviewsScreen() {
   }, []);
 
   return (
-    <Screen
-      wide
-      back={<BackLink href="/" />}
-      nav={<Nav me={me} path="/reviews" onSignedOut={load} onProblem={setProblem} />}
-    >
+    <Screen back={<BackLink href="/" />} nav={<Nav me={me} path="/reviews" />}>
       <h1 className={screen.title}>혜택 후기</h1>
-      {problem && (
-        <div className={screen.bottom}>
-          <p className={screen.problem} role="alert">
-            {problem}
-          </p>
-          {!reviews && <Button onClick={load}>다시 시도</Button>}
+      <Problem message={problem} />
+      {!reviews && problem && (
+        <div className={screen.fields}>
+          <Button onClick={load}>다시 시도</Button>
         </div>
       )}
       {!reviews && !problem && <ContentListPlaceholder />}

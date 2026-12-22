@@ -1,11 +1,29 @@
 import { useId } from "react";
 import styles from "./Bowl.module.css";
 
+/** The bowl is heaped once this many contents are favorited. */
+const FULL_BOWL = 5;
+
+export function favoritesFill(count: number): number {
+  return Math.min(count / FULL_BOWL, 1);
+}
+
 /** A rice bowl that fills up. `fill` runs from 0 (empty) to 1 (heaped and steaming). */
-export function Bowl({ fill }: { fill: number }) {
+export function Bowl({
+  fill,
+  small = false,
+}: {
+  fill: number;
+  /** For lists. Never steams. */
+  small?: boolean;
+}) {
   const clipId = useId();
   return (
-    <svg className={styles.bowl} viewBox="0 0 120 112" aria-hidden="true">
+    <svg
+      className={small ? `${styles.bowl} ${styles.small}` : styles.bowl}
+      viewBox="0 0 120 112"
+      aria-hidden="true"
+    >
       <clipPath id={clipId}>
         <rect width="120" height="62" />
       </clipPath>
@@ -24,7 +42,7 @@ export function Bowl({ fill }: { fill: number }) {
           />
         </g>
       </g>
-      {fill >= 1 && (
+      {fill >= 1 && !small && (
         <path
           className={styles.steam}
           d="M50 22c-5-5 5-9 0-15M70 22c-5-5 5-9 0-15"

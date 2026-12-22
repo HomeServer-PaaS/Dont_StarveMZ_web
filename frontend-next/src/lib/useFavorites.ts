@@ -1,6 +1,6 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ApiError, messageOf, setFavorite, type Content } from "./api";
+import { isSignedOut, messageOf, setFavorite, type Content } from "./api";
 import { loginPath } from "./loginPath";
 
 /**
@@ -37,7 +37,7 @@ export function useFavorites(onProblem: (message: string) => void) {
         await setFavorite(contentId, favorite);
       } catch (error) {
         mark(contentId, !favorite);
-        if (error instanceof ApiError && error.status === 401) router.replace(loginPath());
+        if (isSignedOut(error)) router.replace(loginPath());
         else onProblem(messageOf(error));
       }
     },

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Bowl } from "@/components/Bowl";
 import { Button, ButtonLink } from "@/components/Button";
 import { ChoiceField } from "@/components/ChoiceField";
+import { Problem } from "@/components/Problem";
 import { BackButton, BackLink, Screen } from "@/components/Screen";
 import styles from "@/components/Screen.module.css";
 import { TextField } from "@/components/TextField";
@@ -195,11 +196,7 @@ export function SignupForm() {
         </div>
 
         <div className={styles.bottom}>
-          {problem && (
-            <p className={styles.problem} role="alert">
-              {problem}
-            </p>
-          )}
+          <Problem message={problem} />
           <Button type="submit" busy={busy}>
             {!isLast ? "다음" : busy ? "가입하는 중" : "가입하기"}
           </Button>

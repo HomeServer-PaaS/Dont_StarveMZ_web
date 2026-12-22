@@ -1,37 +1,15 @@
-.list {
-  display: grid;
-  gap: 4px;
-  margin: 12px -12px 0;
-  list-style: none;
-}
-
-.link {
-  display: grid;
-  gap: 2px;
-  padding: 14px 12px;
-  border-radius: 16px;
-  transition: background-color 120ms;
-}
-
-.link:hover,
-.link:active {
-  background: var(--field);
-}
-
-.link:focus-visible {
-  outline-offset: -3px;
-}
-
-.title {
-  font-weight: 600;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.meta {
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
   font-size: 15px;
   color: var(--ink-quiet);
   overflow-wrap: anywhere;
+}
+
+.byline strong {
+  font-weight: 600;
+  color: var(--ink-soft);
 }
 
 .section {
@@ -56,19 +34,36 @@
   min-height: 44px;
   font-weight: 600;
   color: var(--blue);
-}
-
-.about {
-  margin-top: 20px;
-  font-weight: 600;
-  color: var(--blue);
   overflow-wrap: anywhere;
 }
 
+.empty {
+  color: var(--ink-quiet);
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
 .body {
-  margin-top: 24px;
+  margin-top: 28px;
   font-size: 18px;
   line-height: 1.75;
   white-space: pre-line;
   overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.saved {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--ink-soft);
 }

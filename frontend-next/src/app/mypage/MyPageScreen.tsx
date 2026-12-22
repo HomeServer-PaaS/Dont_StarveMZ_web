@@ -5,13 +5,15 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, ButtonLink } from "@/components/Button";
 import { ChoiceField } from "@/components/ChoiceField";
 import { Nav } from "@/components/Nav";
+import { NotLoaded, Problem } from "@/components/Problem";
 import { BackButton, BackLink, Screen } from "@/components/Screen";
 import screen from "@/components/Screen.module.css";
 import { TextField } from "@/components/TextField";
 import {
-  ApiError,
   getMe,
   getProfile,
+  isSignedOut,
+  logout,
   messageOf,
   updateProfile,
   withdraw,
@@ -41,7 +43,7 @@ export function MyPageScreen() {
   const title = useRef<HTMLHeadingElement>(null);
 
   function fail(error: unknown) {
-    if (error instanceof ApiError && error.status === 401) router.replace(loginPath(PATH));
+    if (isSignedOut(error)) router.replace(loginPath(PATH));
     else setProblem(messageOf(error));
   }
 
@@ -97,6 +99,19 @@ export function MyPageScreen() {
     }
   }
 
+  async function signOut() {
+    if (busy) return;
+    setProblem("");
+    setBusy(true);
+    try {
+      await logout();
+      router.replace("/");
+    } catch (error) {
+      fail(error);
+      setBusy(false);
+    }
+  }
+
   async function closeAccount() {
     if (busy) return;
     setProblem("");
@@ -110,12 +125,6 @@ export function MyPageScreen() {
       setBusy(false);
     }
   }
-
-  const alert = problem && (
-    <p className={screen.problem} role="alert">
-      {problem}
-    </p>
-  );
 
   if (step === "withdrawn") {
     return (
@@ -145,7 +154,7 @@ export function MyPageScreen() {
             이름으로 남으니, 원하지 않으면 먼저 지워 주세요. 같은 이메일로 다시 가입할 수는 있어요.
           </p>
           <div className={screen.bottom}>
-            {alert}
+            <Problem message={problem} />
             <Button onClick={() => !busy && goTo("profile")} busy={busy}>
               계속 이용하기
             </Button>
@@ -159,28 +168,18 @@ export function MyPageScreen() {
   }
 
   const back = <BackLink href="/" />;
+  const nav = <Nav me={me} path={PATH} />;
 
   if (!profile) {
     return (
-      <Screen back={back}>
-        {problem && (
-          <div className={screen.body}>
-            <h1 className={screen.title}>내 정보를 불러오지 못했어요</h1>
-            <div className={screen.bottom}>
-              {alert}
-              <Button onClick={load}>다시 시도</Button>
-            </div>
-          </div>
-        )}
+      <Screen back={back} nav={nav}>
+        <NotLoaded title="내 정보를 불러오지 못했어요" problem={problem} onRetry={load} />
       </Screen>
     );
   }
 
   return (
-    <Screen
-      back={back}
-      nav={<Nav me={me} path={PATH} onSignedOut={() => router.replace("/")} onProblem={setProblem} />}
-    >
+    <Screen back={back} nav={nav}>
       <form className={screen.body} onSubmit={save} noValidate>
         <h1 className={screen.title} ref={title} tabIndex={-1}>
           내 정보
@@ -246,21 +245,24 @@ export function MyPageScreen() {
         </section>
 
         <div className={screen.bottom}>
-          {alert}
+          <Problem message={problem} />
           <p className={screen.saved} role="status">
             {saved && "내 정보를 저장했어요."}
           </p>
           {profile.editable ? (
-            <>
-              <Button type="submit" busy={busy}>
-                {busy ? "저장하는 중" : "저장"}
-              </Button>
-              <button className={styles.withdraw} type="button" onClick={() => !busy && goTo("confirm")}>
-                회원 탈퇴
-              </button>
-            </>
+            <Button type="submit" busy={busy}>
+              저장
+            </Button>
           ) : (
             <p className={screen.switch}>데모 계정은 수정하거나 탈퇴할 수 없어요.</p>
+          )}
+          <Button variant="secondary" onClick={signOut} busy={busy}>
+            로그아웃
+          </Button>
+          {profile.editable && (
+            <button className={styles.withdraw} type="button" onClick={() => !busy && goTo("confirm")}>
+              회원 탈퇴
+            </button>
           )}
         </div>
       </form>

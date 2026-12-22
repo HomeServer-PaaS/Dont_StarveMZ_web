@@ -93,7 +93,7 @@ curl http://localhost:8080/api/health
 | 콘텐츠 상세 | `/contents/[id]` | `GET /api/public/contents/{id}` |
 | 로그인 상태 확인 | 공통 | `GET /api/auth/me` |
 | 이메일 회원가입, 로그인 | `/signup`, `/login` | `POST /api/auth/signup`, `POST /api/auth/login` |
-| 로그아웃 | 공통 | `POST /api/auth/logout` |
+| 로그아웃 | `/mypage` | `POST /api/auth/logout` |
 | 로컬 데모 로그인 | 화면 없음 (API만) | `POST /api/auth/demo-login` |
 | 찜 목록 | `/favorites` | `GET /api/me/favorites` |
 | 찜 추가·해제 | 상세 화면 | `POST`·`DELETE /api/me/favorites/{contentId}` |

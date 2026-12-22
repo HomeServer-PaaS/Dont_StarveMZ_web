@@ -11,6 +11,7 @@ export function Button({
   variant = "primary",
   type = "button",
   busy = false,
+  compact = false,
   onClick,
 }: {
   children: ReactNode;
@@ -18,10 +19,17 @@ export function Button({
   type?: "button" | "submit";
   /** Dims the button but keeps focus on it. The handler must ignore clicks while busy. */
   busy?: boolean;
+  /** As wide as its label, for actions that are not the point of the screen. */
+  compact?: boolean;
   onClick?: () => void;
 }) {
   return (
-    <button className={classOf(variant)} type={type} aria-disabled={busy} onClick={onClick}>
+    <button
+      className={compact ? `${classOf(variant)} ${styles.compact}` : classOf(variant)}
+      type={type}
+      aria-disabled={busy}
+      onClick={onClick}
+    >
       {children}
     </button>
   );
