@@ -29,7 +29,7 @@ async function fetchHome() {
 export function HomeScreen() {
   const [me, setMe] = useState<Me>();
   const [contents, setContents] = useState<Content[]>();
-  const [category, setCategory] = useState(ALL);
+  const [chosen, setChosen] = useState<string>();
   const [problem, setProblem] = useState("");
   const favorites = useFavorites(setProblem);
 
@@ -52,6 +52,8 @@ export function HomeScreen() {
   }, []);
 
   const categories = [ALL, ...new Set(contents?.map((content) => content.category))];
+  // Starts on the user's interest until they choose another category.
+  const category = chosen ?? me?.interest ?? ALL;
   const selected = categories.includes(category) ? category : ALL;
   const visible = contents?.filter((content) => selected === ALL || content.category === selected);
 
@@ -102,7 +104,7 @@ export function HomeScreen() {
                 key={name}
                 type="button"
                 aria-pressed={name === selected}
-                onClick={() => setCategory(name)}
+                onClick={() => setChosen(name)}
               >
                 {name}
               </button>

@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Bowl } from "@/components/Bowl";
 import { Button, ButtonLink } from "@/components/Button";
+import { ChoiceField } from "@/components/ChoiceField";
 import { BackButton, BackLink, Screen } from "@/components/Screen";
 import styles from "@/components/Screen.module.css";
 import { TextField } from "@/components/TextField";
 import { ApiError, messageOf, signup } from "@/lib/api";
+import { INTERESTS } from "@/lib/interests";
 import { checkEmail, checkNewPassword, checkNickname } from "@/lib/validation";
 
 const STEPS = [
@@ -15,7 +17,7 @@ const STEPS = [
     name: "email",
     title: "이메일을 입력해 주세요",
     lead: "로그인할 때 사용해요.",
-    label: "이메일",
+    label: "이메일 (필수)",
     type: "email",
     autoComplete: "username",
     check: checkEmail,
@@ -24,7 +26,7 @@ const STEPS = [
     name: "password",
     title: "비밀번호를 정해 주세요",
     lead: "8자 이상으로 만들어 주세요.",
-    label: "비밀번호",
+    label: "비밀번호 (필수)",
     type: "password",
     autoComplete: "new-password",
     check: checkNewPassword,
@@ -33,27 +35,38 @@ const STEPS = [
     name: "nickname",
     title: "어떻게 불러 드릴까요?",
     lead: "화면에 보이는 이름이에요.",
-    label: "닉네임",
+    label: "닉네임 (필수)",
     type: "text",
     autoComplete: "nickname",
     check: checkNickname,
   },
 ] as const;
 
+/** Comes after the required fields. */
+const INTEREST_STEP = {
+  title: "어떤 혜택에 관심 있나요?",
+  lead: "고르면 첫 화면에서 먼저 보여 드려요. 건너뛰어도 괜찮아요.",
+};
+
+const STEP_COUNT = STEPS.length + 1;
+
 type FieldName = (typeof STEPS)[number]["name"];
 
 export function SignupForm() {
   const [step, setStep] = useState(0);
   const [values, setValues] = useState({ email: "", password: "", nickname: "" });
+  const [interest, setInterest] = useState<string | null>(null);
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [problem, setProblem] = useState("");
   const [busy, setBusy] = useState(false);
   const [joinedName, setJoinedName] = useState<string>();
   const inputs = useRef<Partial<Record<FieldName, HTMLInputElement | null>>>({});
+  const title = useRef<HTMLHeadingElement>(null);
   const doneTitle = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
-    inputs.current[STEPS[step].name]?.focus();
+    if (step < STEPS.length) inputs.current[STEPS[step].name]?.focus();
+    else title.current?.focus();
   }, [step]);
 
   useEffect(() => {
@@ -79,7 +92,7 @@ export function SignupForm() {
     showErrors(found);
     if (Object.keys(found).length > 0) return;
 
-    if (step < STEPS.length - 1) {
+    if (step < STEP_COUNT - 1) {
       setStep(step + 1);
       return;
     }
@@ -90,6 +103,7 @@ export function SignupForm() {
         email: values.email.trim(),
         password: values.password,
         nickname: values.nickname.trim(),
+        interest,
       });
       setJoinedName(me.displayName);
     } catch (error) {
@@ -118,8 +132,8 @@ export function SignupForm() {
     );
   }
 
-  const current = STEPS[step];
-  const isLast = step === STEPS.length - 1;
+  const current = step < STEPS.length ? STEPS[step] : INTEREST_STEP;
+  const isLast = step === STEP_COUNT - 1;
 
   return (
     <Screen
@@ -132,14 +146,28 @@ export function SignupForm() {
       }
     >
       <form className={styles.body} onSubmit={submit} noValidate>
-        <Bowl fill={step / STEPS.length} />
-        <h1 className={styles.title}>{current.title}</h1>
+        <Bowl fill={step / STEP_COUNT} />
+        <h1 className={styles.title} ref={title} tabIndex={-1}>
+          {current.title}
+        </h1>
         <p className={styles.lead}>{current.lead}</p>
         <p className={styles.srOnly} role="status">
-          {`${STEPS.length}단계 중 ${step + 1}단계`}
+          {`${STEP_COUNT}단계 중 ${step + 1}단계`}
         </p>
 
         <div className={styles.fields}>
+          {isLast && (
+            <div className={styles.field}>
+              <ChoiceField
+                label="관심 분야 (선택)"
+                name="interest"
+                options={INTERESTS}
+                noneLabel="없음"
+                value={interest}
+                onChange={setInterest}
+              />
+            </div>
+          )}
           {STEPS.slice(0, step + 1)
             .reverse()
             .map(({ name, label, type, autoComplete }) => (

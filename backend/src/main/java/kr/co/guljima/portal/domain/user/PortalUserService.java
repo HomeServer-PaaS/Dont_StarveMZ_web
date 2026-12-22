@@ -31,8 +31,10 @@ public class PortalUserService {
      * @throws DataIntegrityViolationException if the email is already registered, including by a
      *     concurrent request
      */
-    public PortalUser createWithEmail(String email, String passwordHash, String nickname) {
-        return portalUserRepository.saveAndFlush(PortalUser.withEmail(email, passwordHash, nickname));
+    public PortalUser createWithEmail(String email, String passwordHash, String nickname, String interest) {
+        return portalUserRepository.saveAndFlush(
+            PortalUser.withEmail(email, passwordHash, nickname, interest)
+        );
     }
 
     /**

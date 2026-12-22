@@ -2,12 +2,15 @@ export type Me = {
   authenticated: boolean;
   displayName: string;
   mode: string;
+  /** A content category, or null for none. */
+  interest: string | null;
 };
 
 export type Profile = {
   /** Null for the demo account. */
   email: string | null;
   nickname: string;
+  interest: string | null;
   joinedAt: string;
   editable: boolean;
 };
@@ -120,6 +123,7 @@ export async function signup(values: {
   email: string;
   password: string;
   nickname: string;
+  interest: string | null;
 }): Promise<Me> {
   return (await change("POST", "/auth/signup", values)).json();
 }
@@ -152,7 +156,10 @@ export async function getProfile(): Promise<Profile> {
   return (await request("/me/profile")).json();
 }
 
-export async function updateProfile(values: { nickname: string }): Promise<Profile> {
+export async function updateProfile(values: {
+  nickname: string;
+  interest: string | null;
+}): Promise<Profile> {
   return (await change("PUT", "/me/profile", values)).json();
 }
 

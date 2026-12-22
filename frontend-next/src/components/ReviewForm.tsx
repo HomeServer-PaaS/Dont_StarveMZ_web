@@ -2,14 +2,14 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/Button";
+import { ChoiceField } from "@/components/ChoiceField";
 import screen from "@/components/Screen.module.css";
 import { TextArea } from "@/components/TextArea";
 import { TextField } from "@/components/TextField";
 import { ApiError, messageOf, type ReviewValues } from "@/lib/api";
 import { checkReviewBody, checkReviewTitle } from "@/lib/validation";
-import styles from "./Reviews.module.css";
 
-const RATINGS = [null, 1, 2, 3, 4, 5];
+const RATINGS = [1, 2, 3, 4, 5];
 
 /** The fields for writing or editing a review. Fill in `initial` to edit. */
 export function ReviewForm({
@@ -90,22 +90,15 @@ export function ReviewForm({
           />
         </div>
         <div className={screen.field}>
-          <fieldset className={styles.rating}>
-            <legend>별점 (선택)</legend>
-            <div className={styles.choices}>
-              {RATINGS.map((rating) => (
-                <label className={styles.choice} key={rating ?? "none"}>
-                  <input
-                    type="radio"
-                    name="rating"
-                    checked={values.rating === rating}
-                    onChange={() => setValues({ ...values, rating })}
-                  />
-                  <span>{rating === null ? "안 줄래요" : `${rating}점`}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <ChoiceField
+            label="별점 (선택)"
+            name="rating"
+            options={RATINGS}
+            noneLabel="안 줄래요"
+            labelOf={(rating) => `${rating}점`}
+            value={values.rating}
+            onChange={(rating) => setValues({ ...values, rating })}
+          />
         </div>
       </div>
       <div className={screen.bottom}>

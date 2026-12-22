@@ -40,6 +40,10 @@ public class PortalUser {
     @Column(nullable = false, length = 30)
     private String nickname;
 
+    /** A content category, or null if the user chose none. */
+    @Column(length = 50)
+    private String interest;
+
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 20)
@@ -60,16 +64,24 @@ public class PortalUser {
         this.status = UserStatus.ACTIVE;
     }
 
-    public static PortalUser withEmail(String email, String passwordHash, String nickname) {
-        return new PortalUser(LoginProvider.EMAIL, email, passwordHash, nickname);
+    public static PortalUser withEmail(
+        String email,
+        String passwordHash,
+        String nickname,
+        String interest
+    ) {
+        PortalUser user = new PortalUser(LoginProvider.EMAIL, email, passwordHash, nickname);
+        user.interest = interest;
+        return user;
     }
 
     public static PortalUser demo(String loginId, String nickname) {
         return new PortalUser(LoginProvider.DEMO, loginId, null, nickname);
     }
 
-    public void rename(String nickname) {
+    public void editProfile(String nickname, String interest) {
         this.nickname = nickname;
+        this.interest = interest;
     }
 
     /**
@@ -81,6 +93,7 @@ public class PortalUser {
         this.loginId = "withdrawn:" + userId;
         this.passwordHash = null;
         this.nickname = "탈퇴한 사용자";
+        this.interest = null;
     }
 
     public Long getUserId() { return userId; }
@@ -88,6 +101,7 @@ public class PortalUser {
     public String getLoginId() { return loginId; }
     public String getPasswordHash() { return passwordHash; }
     public String getNickname() { return nickname; }
+    public String getInterest() { return interest; }
     public UserStatus getStatus() { return status; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }
