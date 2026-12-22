@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button, ButtonLink } from "@/components/Button";
+import { ChoiceField } from "@/components/ChoiceField";
 import { Nav } from "@/components/Nav";
 import { BackButton, BackLink, Screen } from "@/components/Screen";
 import screen from "@/components/Screen.module.css";
@@ -18,6 +19,7 @@ import {
   type Profile,
 } from "@/lib/api";
 import { formatDate } from "@/lib/formatDate";
+import { INTERESTS } from "@/lib/interests";
 import { loginPath } from "@/lib/loginPath";
 import { checkNickname } from "@/lib/validation";
 import styles from "./MyPage.module.css";
@@ -30,6 +32,7 @@ export function MyPageScreen() {
   const [profile, setProfile] = useState<Profile>();
   const [step, setStep] = useState<"profile" | "confirm" | "withdrawn">("profile");
   const [nickname, setNickname] = useState("");
+  const [interest, setInterest] = useState<string | null>(null);
   const [nicknameError, setNicknameError] = useState<string>();
   const [problem, setProblem] = useState("");
   const [saved, setSaved] = useState(false);
@@ -47,6 +50,7 @@ export function MyPageScreen() {
       setMe(loadedMe);
       setProfile(loadedProfile);
       setNickname(loadedProfile.nickname);
+      setInterest(loadedProfile.interest);
       setProblem("");
     }, fail);
   }
@@ -81,9 +85,10 @@ export function MyPageScreen() {
 
     setBusy(true);
     try {
-      const updated = await updateProfile({ nickname: nickname.trim() });
+      const updated = await updateProfile({ nickname: nickname.trim(), interest });
       setProfile(updated);
       setNickname(updated.nickname);
+      setInterest(updated.interest);
       setSaved(true);
     } catch (error) {
       fail(error);
@@ -183,21 +188,36 @@ export function MyPageScreen() {
 
         {profile.editable && (
           <div className={screen.fields}>
-            <TextField
-              ref={nicknameInput}
-              label="닉네임"
-              type="text"
-              name="nickname"
-              autoComplete="nickname"
-              autoCapitalize="none"
-              value={nickname}
-              error={nicknameError}
-              onChange={(event) => {
-                setNickname(event.target.value);
-                setNicknameError(undefined);
-                setSaved(false);
-              }}
-            />
+            <div className={screen.field}>
+              <TextField
+                ref={nicknameInput}
+                label="닉네임 (필수)"
+                type="text"
+                name="nickname"
+                autoComplete="nickname"
+                autoCapitalize="none"
+                value={nickname}
+                error={nicknameError}
+                onChange={(event) => {
+                  setNickname(event.target.value);
+                  setNicknameError(undefined);
+                  setSaved(false);
+                }}
+              />
+            </div>
+            <div className={screen.field}>
+              <ChoiceField
+                label="관심 분야 (선택)"
+                name="interest"
+                options={INTERESTS}
+                noneLabel="없음"
+                value={interest}
+                onChange={(next) => {
+                  setInterest(next);
+                  setSaved(false);
+                }}
+              />
+            </div>
           </div>
         )}
 
@@ -228,7 +248,7 @@ export function MyPageScreen() {
         <div className={screen.bottom}>
           {alert}
           <p className={screen.saved} role="status">
-            {saved && "닉네임을 저장했어요."}
+            {saved && "내 정보를 저장했어요."}
           </p>
           {profile.editable ? (
             <>
