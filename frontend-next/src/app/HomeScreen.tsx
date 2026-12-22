@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/Button";
 import { ContentList, ContentListPlaceholder } from "@/components/ContentList";
 import styles from "@/components/Contents.module.css";
 import { Nav } from "@/components/Nav";
+import reviews from "@/components/Reviews.module.css";
 import { Screen } from "@/components/Screen";
 import screen from "@/components/Screen.module.css";
 import {
@@ -73,6 +75,11 @@ export function HomeScreen() {
           </>
         )}
       </h1>
+      <p>
+        <Link className={reviews.textLink} href="/reviews">
+          혜택 후기 보기
+        </Link>
+      </p>
 
       {problem && (
         <p className={styles.problem} role="alert">

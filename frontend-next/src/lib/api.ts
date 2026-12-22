@@ -38,6 +38,30 @@ export type Content = {
   details: ContentDetails | null;
 };
 
+/** What the author writes. The rating is 1 to 5, or null for none. */
+export type ReviewValues = {
+  title: string;
+  body: string;
+  rating: number | null;
+};
+
+export type ReviewSummary = {
+  reviewId: number;
+  contentId: number;
+  contentTitle: string;
+  title: string;
+  rating: number | null;
+  author: string;
+  createdAt: string;
+};
+
+export type Review = ReviewSummary & {
+  body: string;
+  /** Whether the signed-in user wrote it. */
+  mine: boolean;
+  updatedAt: string;
+};
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
@@ -135,6 +159,28 @@ export async function updateProfile(values: { nickname: string }): Promise<Profi
 /** Closes the account and signs out. */
 export async function withdraw(): Promise<void> {
   await change("DELETE", "/me/profile");
+}
+
+/** The reviews of one content, or of all contents. */
+export async function getReviews(contentId?: number): Promise<ReviewSummary[]> {
+  const query = contentId === undefined ? "" : `?contentId=${contentId}`;
+  return (await request(`/public/reviews${query}`)).json();
+}
+
+export async function getReview(id: string): Promise<Review> {
+  return (await request(`/public/reviews/${encodeURIComponent(id)}`)).json();
+}
+
+export async function createReview(values: ReviewValues & { contentId: number }): Promise<Review> {
+  return (await change("POST", "/me/reviews", values)).json();
+}
+
+export async function updateReview(reviewId: number, values: ReviewValues): Promise<Review> {
+  return (await change("PUT", `/me/reviews/${reviewId}`, values)).json();
+}
+
+export async function deleteReview(reviewId: number): Promise<void> {
+  await change("DELETE", `/me/reviews/${reviewId}`);
 }
 
 export function messageOf(error: unknown): string {

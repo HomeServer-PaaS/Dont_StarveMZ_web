@@ -28,12 +28,6 @@
   overflow-wrap: anywhere;
 }
 
-.saved {
-  font-size: 15px;
-  color: var(--ink-soft);
-  text-align: center;
-}
-
 .withdraw {
   justify-self: center;
   min-height: 44px;
