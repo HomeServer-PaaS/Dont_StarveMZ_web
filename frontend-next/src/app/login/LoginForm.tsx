@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { Bowl } from "@/components/Bowl";
 import { Button } from "@/components/Button";
+import { Problem } from "@/components/Problem";
 import { BackLink, Screen } from "@/components/Screen";
 import styles from "@/components/Screen.module.css";
 import { TextField } from "@/components/TextField";
@@ -91,11 +92,7 @@ export function LoginForm() {
         </div>
 
         <div className={styles.bottom}>
-          {problem && (
-            <p className={styles.problem} role="alert">
-              {problem}
-            </p>
-          )}
+          <Problem message={problem} />
           <Button type="submit" busy={busy}>
             {busy ? "로그인하는 중" : "로그인"}
           </Button>

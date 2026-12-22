@@ -1,7 +1,7 @@
 .screen {
   display: flex;
   flex-direction: column;
-  max-width: 480px;
+  max-width: 640px;
   min-height: 100dvh;
   margin: 0 auto;
   padding: 12px 24px calc(20px + env(safe-area-inset-bottom));
@@ -42,7 +42,6 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding-top: 12px;
 }
 
 .title {
@@ -100,8 +99,14 @@
 }
 
 .problem {
+  margin: 16px 0;
   color: var(--red);
   font-size: 15px;
+}
+
+/* Sits right above the button it is about. */
+.bottom .problem {
+  margin: 0;
   text-align: center;
   text-wrap: balance;
 }
@@ -134,16 +139,15 @@
   white-space: nowrap;
 }
 
+/* Every screen shares one frame, so the top bar stays put. Only forms and messages are narrower. */
+@media (min-width: 600px) {
+  .body {
+    width: 100%;
+    max-width: 480px;
+  }
+}
+
 @media (min-width: 600px) and (min-height: 700px) {
-  .screen {
-    padding-top: 10dvh;
-  }
-
-  .wide {
-    max-width: 640px;
-    padding-top: 12px;
-  }
-
   .body {
     flex: none;
   }

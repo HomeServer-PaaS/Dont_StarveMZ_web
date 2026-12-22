@@ -2,6 +2,16 @@
   display: block;
   width: 96px;
   height: auto;
+  margin-top: 12px;
+}
+
+.small {
+  width: 32px;
+  margin-top: 0;
+}
+
+.small .rice path:first-child {
+  fill: #b4bfcc;
 }
 
 .rice {

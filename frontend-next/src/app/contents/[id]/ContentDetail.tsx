@@ -6,20 +6,20 @@ import { useEffect, useState } from "react";
 import { Bowl } from "@/components/Bowl";
 import { Button, ButtonLink } from "@/components/Button";
 import { CategoryIcon } from "@/components/CategoryIcon";
-import { ContentListPlaceholder } from "@/components/ContentList";
 import styles from "@/components/Contents.module.css";
 import { DeadlineLabel } from "@/components/DeadlineLabel";
 import { Nav } from "@/components/Nav";
+import { NotLoaded, Problem } from "@/components/Problem";
 import { ReviewList } from "@/components/ReviewList";
 import reviewStyles from "@/components/Reviews.module.css";
 import { BackButton, Screen } from "@/components/Screen";
 import screen from "@/components/Screen.module.css";
 import {
-  ApiError,
   getContent,
   getFavorites,
   getMe,
   getReviews,
+  isMissing,
   messageOf,
   type Content,
   type ContentDetails,
@@ -55,7 +55,7 @@ function DetailList({
   if (items.length === 0) return null;
 
   return (
-    <section className={styles.detailSection} aria-labelledby={id}>
+    <section aria-labelledby={id}>
       <h2 id={id} className={styles.detailTitle}>
         {title}
       </h2>
@@ -68,57 +68,57 @@ function DetailList({
   );
 }
 
-function StructuredDetails({ details }: { details: ContentDetails }) {
+/** What you get and until when come first. The rest follows in the order you need it to apply. */
+function StructuredDetails({ details, body }: { details: ContentDetails; body: string }) {
   const period = periodText(details.period);
-  const applicationSteps = details.application.steps;
+  const { method, steps } = details.application;
 
   return (
-    <div className={styles.details}>
-      <DetailList id="content-eligibility" title="대상" items={details.eligibility} />
-      {details.benefits.length > 0 && (
-        <section className={styles.detailSection} aria-labelledby="content-benefits">
-          <h2 id="content-benefits" className={styles.detailTitle}>
-            혜택
-          </h2>
-          <ul className={styles.benefitList}>
-            {details.benefits.map((benefit, index) => (
-              <li className={styles.benefitItem} key={`${benefit.label}-${index}`}>
-                <span className={styles.benefitLabel}>{benefit.label}</span>
-                <span className={styles.benefitValue}>{benefit.value}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {period && (
-        <section className={styles.detailSection} aria-labelledby="content-period">
-          <h2 id="content-period" className={styles.detailTitle}>
-            기간
-          </h2>
-          <p className={styles.detailParagraph}>{period}</p>
-        </section>
-      )}
-      <DetailList id="content-conditions" title="조건" items={details.conditions} />
-      {(details.application.method !== null || applicationSteps.length > 0) && (
-        <section className={styles.detailSection} aria-labelledby="content-application">
-          <h2 id="content-application" className={styles.detailTitle}>
-            신청 방법
-          </h2>
-          {details.application.method !== null && (
-            <p className={styles.detailParagraph}>{details.application.method}</p>
+    <>
+      {(details.benefits.length > 0 || period) && (
+        <dl className={styles.highlight}>
+          {details.benefits.map(({ label, value }, index) => (
+            <div key={`${label}-${index}`}>
+              <dt>{label}</dt>
+              <dd className={styles.benefit}>{value}</dd>
+            </div>
+          ))}
+          {period && (
+            <div>
+              <dt>기간</dt>
+              <dd>{period}</dd>
+            </div>
           )}
-          {applicationSteps.length > 0 && (
-            <ol className={styles.detailList}>
-              {applicationSteps.map((step, index) => (
-                <li key={`application-${index}`}>{step}</li>
-              ))}
-            </ol>
-          )}
-        </section>
+        </dl>
       )}
-      <DetailList id="content-documents" title="준비 서류" items={details.documents} />
-      <DetailList id="content-cautions" title="유의사항" items={details.cautions} />
-    </div>
+      <div className={styles.details}>
+        <DetailList id="content-eligibility" title="대상" items={details.eligibility} />
+        <DetailList id="content-conditions" title="조건" items={details.conditions} />
+        {(method !== null || steps.length > 0) && (
+          <section aria-labelledby="content-application">
+            <h2 id="content-application" className={styles.detailTitle}>
+              신청 방법
+            </h2>
+            {method !== null && <p className={styles.detailText}>{method}</p>}
+            {steps.length > 0 && (
+              <ol className={styles.detailList}>
+                {steps.map((step, index) => (
+                  <li key={`application-${index}`}>{step}</li>
+                ))}
+              </ol>
+            )}
+          </section>
+        )}
+        <DetailList id="content-documents" title="준비 서류" items={details.documents} />
+        <DetailList id="content-cautions" title="유의사항" items={details.cautions} />
+        <section aria-labelledby="content-body-heading">
+          <h2 id="content-body-heading" className={styles.detailTitle}>
+            상세 안내
+          </h2>
+          <p className={styles.detailText}>{body}</p>
+        </section>
+      </div>
+    </>
   );
 }
 
@@ -152,7 +152,7 @@ export function ContentDetail() {
         setProblem("");
       },
       (error) => {
-        if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
+        if (isMissing(error)) {
           setMissing(true);
           getMe().then(setMe, () => {});
         } else {
@@ -174,17 +174,15 @@ export function ContentDetail() {
     />
   );
 
-  const nav = (
-    <Nav me={me} path={`/contents/${id}`} onSignedOut={load} onProblem={setProblem} />
-  );
+  const nav = <Nav me={me} path={`/contents/${id}`} />;
 
   if (missing) {
     return (
       <Screen back={back} nav={nav}>
         <div className={screen.body}>
           <Bowl fill={0} />
-          <h1 className={screen.title}>없어진 글이에요</h1>
-          <p className={screen.lead}>주소가 바뀌었거나 더는 볼 수 없는 글이에요.</p>
+          <h1 className={screen.title}>없어진 혜택이에요</h1>
+          <p className={screen.lead}>주소가 바뀌었거나 더는 볼 수 없는 혜택이에요.</p>
           <div className={screen.bottom}>
             <ButtonLink href="/">다른 혜택 보기</ButtonLink>
           </div>
@@ -195,20 +193,8 @@ export function ContentDetail() {
 
   if (!content) {
     return (
-      <Screen wide back={back} nav={nav}>
-        {problem ? (
-          <div className={screen.body}>
-            <h1 className={screen.title}>글을 불러오지 못했어요</h1>
-            <p className={styles.problem} role="alert">
-              {problem}
-            </p>
-            <div className={screen.bottom}>
-              <Button onClick={load}>다시 시도</Button>
-            </div>
-          </div>
-        ) : (
-          <ContentListPlaceholder />
-        )}
+      <Screen back={back} nav={nav}>
+        <NotLoaded title="혜택을 불러오지 못했어요" problem={problem} onRetry={load} />
       </Screen>
     );
   }
@@ -219,7 +205,7 @@ export function ContentDetail() {
   const deadline = structuredDetails && deadlineOf(structuredDetails.period);
 
   return (
-    <Screen wide back={back} nav={nav}>
+    <Screen back={back} nav={nav}>
       <p className={styles.category}>
         <CategoryIcon category={content.category} />
         {content.category}
@@ -228,15 +214,7 @@ export function ContentDetail() {
       <h1 className={screen.title}>{content.title}</h1>
       <p className={screen.lead}>{content.summary}</p>
       {structuredDetails ? (
-        <>
-          <StructuredDetails details={structuredDetails} />
-          <section className={styles.detailSection} aria-labelledby="content-body-heading">
-            <h2 id="content-body-heading" className={styles.detailTitle}>
-              상세 안내
-            </h2>
-            <p className={styles.article}>{content.body}</p>
-          </section>
-        </>
+        <StructuredDetails details={structuredDetails} body={content.body} />
       ) : (
         <p className={styles.article}>{content.body}</p>
       )}
@@ -262,18 +240,14 @@ export function ContentDetail() {
         {reviews && reviews.length > 0 ? (
           <ReviewList reviews={reviews} />
         ) : (
-          <p className={reviewStyles.meta}>
+          <p className={reviewStyles.empty}>
             {reviews ? "아직 후기가 없어요. 첫 후기를 남겨 보세요." : "후기를 불러오지 못했어요."}
           </p>
         )}
       </section>
 
       <div className={styles.sticky}>
-        {problem && (
-          <p className={styles.problem} role="alert">
-            {problem}
-          </p>
-        )}
+        <Problem message={problem} />
         <Button
           variant={favorite ? "secondary" : "primary"}
           onClick={() => favorites.toggle(content.contentId, me?.authenticated ?? false)}

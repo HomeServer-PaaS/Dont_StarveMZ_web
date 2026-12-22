@@ -3,15 +3,15 @@
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Button, ButtonLink } from "@/components/Button";
-import { ContentListPlaceholder } from "@/components/ContentList";
+import { NotLoaded } from "@/components/Problem";
 import { ReviewForm } from "@/components/ReviewForm";
 import { BackLink, Screen } from "@/components/Screen";
 import screen from "@/components/Screen.module.css";
 import {
-  ApiError,
   createReview,
   getContent,
   getMe,
+  isMissing,
   messageOf,
   type Content,
   type Review,
@@ -35,11 +35,8 @@ export function NewReview() {
         setProblem("");
       },
       (error) => {
-        if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
-          setMissing(true);
-        } else {
-          setProblem(messageOf(error));
-        }
+        if (isMissing(error)) setMissing(true);
+        else setProblem(messageOf(error));
       },
     );
   }
@@ -90,30 +87,25 @@ export function NewReview() {
     );
   }
 
+  if (!content) {
+    return (
+      <Screen back={back}>
+        <NotLoaded title="혜택을 불러오지 못했어요" problem={problem} onRetry={load} />
+      </Screen>
+    );
+  }
+
   return (
-    <Screen wide back={back}>
+    <Screen back={back}>
       <h1 className={screen.title}>후기 쓰기</h1>
-      {problem && (
-        <div className={screen.bottom}>
-          <p className={screen.problem} role="alert">
-            {problem}
-          </p>
-          <Button onClick={load}>다시 시도</Button>
-        </div>
-      )}
-      {!content && !problem && <ContentListPlaceholder />}
-      {content && (
-        <>
-          <p className={screen.lead}>{content.title}</p>
-          <ReviewForm
-            submitLabel="등록하기"
-            busyLabel="등록하는 중"
-            onSubmit={async (values) =>
-              setCreated(await createReview({ contentId: content.contentId, ...values }))
-            }
-          />
-        </>
-      )}
+      <p className={screen.lead}>{content.title}</p>
+      <ReviewForm
+        submitLabel="등록하기"
+        busyLabel="등록하는 중"
+        onSubmit={async (values) =>
+          setCreated(await createReview({ contentId: content.contentId, ...values }))
+        }
+      />
     </Screen>
   );
 }

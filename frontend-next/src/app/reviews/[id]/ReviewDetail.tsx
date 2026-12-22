@@ -3,24 +3,26 @@
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { Bowl } from "@/components/Bowl";
 import { Button, ButtonLink } from "@/components/Button";
-import { ContentListPlaceholder } from "@/components/ContentList";
 import { Nav } from "@/components/Nav";
+import { NotLoaded, Problem } from "@/components/Problem";
+import { ReviewByline } from "@/components/ReviewByline";
 import { ReviewForm } from "@/components/ReviewForm";
 import styles from "@/components/Reviews.module.css";
 import { BackButton, Screen } from "@/components/Screen";
 import screen from "@/components/Screen.module.css";
 import {
-  ApiError,
   deleteReview,
   getMe,
   getReview,
+  isMissing,
+  isSignedOut,
   messageOf,
   updateReview,
   type Me,
   type Review,
 } from "@/lib/api";
-import { formatDate } from "@/lib/formatDate";
 import { loginPath } from "@/lib/loginPath";
 
 export function ReviewDetail() {
@@ -42,7 +44,7 @@ export function ReviewDetail() {
         setProblem("");
       },
       (error) => {
-        if (error instanceof ApiError && (error.status === 404 || error.status === 400)) {
+        if (isMissing(error)) {
           setStep("missing");
         } else {
           setProblem(messageOf(error));
@@ -77,7 +79,7 @@ export function ReviewDetail() {
       await deleteReview(Number(id));
       goTo("deleted");
     } catch (error) {
-      if (error instanceof ApiError && error.status === 401) {
+      if (isSignedOut(error)) {
         router.replace(loginPath(`/reviews/${id}`));
       } else {
         setProblem(messageOf(error));
@@ -86,12 +88,6 @@ export function ReviewDetail() {
       setBusy(false);
     }
   }
-
-  const alert = problem && (
-    <p className={screen.problem} role="alert">
-      {problem}
-    </p>
-  );
 
   if (step === "deleted" || step === "missing") {
     return (
@@ -110,7 +106,7 @@ export function ReviewDetail() {
 
   if (review && step === "edit") {
     return (
-      <Screen wide back={<BackButton label="후기로 돌아가기" onClick={() => goTo("view")} />}>
+      <Screen back={<BackButton label="후기로 돌아가기" onClick={() => goTo("view")} />}>
         <h1 className={screen.title} ref={title} tabIndex={-1}>
           후기 수정
         </h1>
@@ -138,7 +134,7 @@ export function ReviewDetail() {
           </h1>
           <p className={screen.lead}>지운 후기는 되돌릴 수 없어요.</p>
           <div className={screen.bottom}>
-            {alert}
+            <Problem message={problem} />
             <Button onClick={() => !busy && goTo("view")} busy={busy}>
               그대로 두기
             </Button>
@@ -153,55 +149,43 @@ export function ReviewDetail() {
 
   return (
     <Screen
-      wide
       back={
         <BackButton
           label="뒤로 가기"
           onClick={() => (window.history.length > 1 ? router.back() : router.push("/reviews"))}
         />
       }
-      nav={<Nav me={me} path={`/reviews/${id}`} onSignedOut={load} onProblem={setProblem} />}
+      nav={<Nav me={me} path={`/reviews/${id}`} />}
     >
-      {!review &&
-        (problem ? (
-          <div className={screen.body}>
-            <h1 className={screen.title}>후기를 불러오지 못했어요</h1>
-            <div className={screen.bottom}>
-              {alert}
-              <Button onClick={load}>다시 시도</Button>
-            </div>
-          </div>
-        ) : (
-          <ContentListPlaceholder />
-        ))}
+      {!review && (
+        <NotLoaded title="후기를 불러오지 못했어요" problem={problem} onRetry={load} />
+      )}
       {review && (
         <>
-          <Link className={styles.about} href={`/contents/${review.contentId}`}>
-            {review.contentTitle}
-          </Link>
           <h1 className={screen.title} ref={title} tabIndex={-1}>
             {review.title}
           </h1>
-          <p className={styles.meta}>
-            {review.author} · {formatDate(review.createdAt)}
-            {review.updatedAt !== review.createdAt && " · 수정됨"}
-            {review.rating !== null && ` · 별점 ${review.rating}점`}
-          </p>
-          <p className={styles.body}>{review.body}</p>
-          <div className={screen.bottom}>
-            {alert}
-            <p className={screen.saved} role="status">
-              {saved && "후기를 수정했어요."}
-            </p>
-            {review.mine && (
-              <>
-                <Button onClick={() => goTo("edit")}>수정</Button>
-                <Button variant="secondary" onClick={() => goTo("confirm")}>
-                  지우기
-                </Button>
-              </>
-            )}
+          <Link className={styles.textLink} href={`/contents/${review.contentId}`}>
+            {review.contentTitle}
+          </Link>
+          <div className={styles.score}>
+            {review.rating !== null && <Bowl small fill={review.rating / 5} />}
+            <ReviewByline review={review} edited={review.updatedAt !== review.createdAt} />
           </div>
+          <p className={styles.body}>{review.body}</p>
+          {review.mine && (
+            <div className={styles.actions}>
+              <Button compact variant="secondary" onClick={() => goTo("edit")}>
+                수정
+              </Button>
+              <Button compact variant="secondary" onClick={() => goTo("confirm")}>
+                지우기
+              </Button>
+            </div>
+          )}
+          <p className={styles.saved} role="status">
+            {saved && "후기를 수정했어요."}
+          </p>
         </>
       )}
     </Screen>

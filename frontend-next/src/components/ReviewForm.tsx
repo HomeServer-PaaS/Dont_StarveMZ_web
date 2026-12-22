@@ -4,9 +4,10 @@ import { useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/Button";
 import { ChoiceField } from "@/components/ChoiceField";
 import screen from "@/components/Screen.module.css";
+import { Problem } from "@/components/Problem";
 import { TextArea } from "@/components/TextArea";
 import { TextField } from "@/components/TextField";
-import { ApiError, messageOf, type ReviewValues } from "@/lib/api";
+import { isSignedOut, messageOf, type ReviewValues } from "@/lib/api";
 import { checkReviewBody, checkReviewTitle } from "@/lib/validation";
 
 const RATINGS = [1, 2, 3, 4, 5];
@@ -46,9 +47,8 @@ export function ReviewForm({
       await onSubmit({ ...values, title: values.title.trim(), body: values.body.trim() });
     } catch (error) {
       // Going to log in at once would throw away what they wrote.
-      const signedOut = error instanceof ApiError && error.status === 401;
       setProblem(
-        signedOut
+        isSignedOut(error)
           ? "로그인이 끝났어요. 쓴 내용을 복사해 두고 다시 로그인해 주세요."
           : messageOf(error),
       );
@@ -57,7 +57,7 @@ export function ReviewForm({
   }
 
   return (
-    <form onSubmit={submit} noValidate>
+    <form className={screen.body} onSubmit={submit} noValidate>
       <div className={screen.fields}>
         <div className={screen.field}>
           <TextField
@@ -102,11 +102,7 @@ export function ReviewForm({
         </div>
       </div>
       <div className={screen.bottom}>
-        {problem && (
-          <p className={screen.problem} role="alert">
-            {problem}
-          </p>
-        )}
+        <Problem message={problem} />
         <Button type="submit" busy={busy}>
           {busy ? busyLabel : submitLabel}
         </Button>
