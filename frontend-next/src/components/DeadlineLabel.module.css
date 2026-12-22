@@ -1,0 +1,22 @@
+.label {
+  justify-self: start;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.soon,
+.closed {
+  padding: 1px 8px;
+  border-radius: 8px;
+}
+
+.soon {
+  background: #fdecee;
+  color: #b3202d;
+}
+
+.closed {
+  background: var(--field-pressed);
+}

@@ -1,0 +1,69 @@
+.byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+  font-size: 15px;
+  color: var(--ink-quiet);
+  overflow-wrap: anywhere;
+}
+
+.byline strong {
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.section {
+  margin-top: 40px;
+}
+
+.sectionTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.heading {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+
+.empty {
+  color: var(--ink-quiet);
+}
+
+.score {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.body {
+  margin-top: 28px;
+  font-size: 18px;
+  line-height: 1.75;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.saved {
+  margin-top: 12px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}

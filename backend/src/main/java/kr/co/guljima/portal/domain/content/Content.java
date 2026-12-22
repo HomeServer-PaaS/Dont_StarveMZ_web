@@ -1,11 +1,15 @@
 package kr.co.guljima.portal.domain.content;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 @Entity
 @Table(name = "content")
@@ -21,6 +25,12 @@ public class Content {
     private String summary;
     private String body;
     private String sourceUrl;
+
+    /** Raw JSON, so that a malformed value cannot fail the query. See {@link ContentResponse}. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb", nullable = false)
+    private JsonNode details;
+
     private Boolean isPublished;
     private LocalDateTime approvedAt;
     private LocalDateTime updatedAt;
@@ -36,6 +46,7 @@ public class Content {
     public String getSummary() { return summary; }
     public String getBody() { return body; }
     public String getSourceUrl() { return sourceUrl; }
+    public JsonNode getDetails() { return details; }
     public Boolean getIsPublished() { return isPublished; }
     public LocalDateTime getApprovedAt() { return approvedAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

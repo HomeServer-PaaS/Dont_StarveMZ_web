@@ -1,41 +1,4 @@
 /* Pages for browsing contents: home, detail, favorites. */
-.bar {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.brand {
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.actions {
-  display: flex;
-  gap: 4px;
-  margin-right: -12px;
-}
-
-.action {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 12px;
-  background: none;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-
-.action:hover {
-  background: var(--field);
-}
-
 .chips {
   display: flex;
   gap: 8px;
@@ -69,10 +32,24 @@
   color: var(--ink-quiet);
 }
 
-.problem {
-  margin-top: 16px;
-  font-size: 15px;
-  color: var(--red);
+.hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hero svg {
+  flex: none;
+  width: 68px;
+  margin-bottom: 6px;
+}
+
+/* The greeting needs the whole line here. */
+@media (max-width: 374px) {
+  .hero svg {
+    display: none;
+  }
 }
 
 .category {
@@ -89,6 +66,59 @@
   font-size: 18px;
   line-height: 1.75;
   white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.highlight {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--field);
+}
+
+.highlight dt {
+  font-size: 15px;
+  color: var(--ink-soft);
+  overflow-wrap: anywhere;
+}
+
+.highlight dd {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.highlight .benefit {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.details {
+  display: grid;
+  gap: 32px;
+  min-width: 0;
+  margin-top: 32px;
+}
+
+.detailTitle {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.detailText {
+  line-height: 1.7;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.detailList {
+  display: grid;
+  gap: 6px;
+  padding-left: 22px;
+  line-height: 1.6;
   overflow-wrap: anywhere;
 }
 

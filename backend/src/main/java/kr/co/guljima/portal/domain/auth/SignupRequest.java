@@ -4,9 +4,12 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.util.Locale;
+import kr.co.guljima.portal.domain.user.Interest;
 
+/** @param interest optional */
 public record SignupRequest(
     @NotBlank(message = "이메일을 입력해 주세요.")
     @Email(regexp = ".+@.+\\..+", message = "올바른 이메일을 입력해 주세요.")
@@ -19,7 +22,10 @@ public record SignupRequest(
 
     @NotBlank(message = "닉네임을 입력해 주세요.")
     @Size(max = 30, message = "닉네임은 30자 이하여야 해요.")
-    String nickname
+    String nickname,
+
+    @Pattern(regexp = Interest.PATTERN, message = Interest.MESSAGE)
+    String interest
 ) {
     public SignupRequest {
         email = email == null ? null : email.strip().toLowerCase(Locale.ROOT);

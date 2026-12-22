@@ -1,21 +1,23 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Bowl, favoritesFill } from "@/components/Bowl";
 import { Button } from "@/components/Button";
 import { ContentList, ContentListPlaceholder } from "@/components/ContentList";
 import styles from "@/components/Contents.module.css";
+import { Nav } from "@/components/Nav";
+import { Problem } from "@/components/Problem";
 import { Screen } from "@/components/Screen";
 import screen from "@/components/Screen.module.css";
 import {
   getContents,
   getFavorites,
   getMe,
-  logout,
   messageOf,
   type Content,
   type Me,
 } from "@/lib/api";
+import { INTERESTS } from "@/lib/interests";
 import { useFavorites } from "@/lib/useFavorites";
 
 const ALL = "전체";
@@ -28,12 +30,12 @@ async function fetchHome() {
 export function HomeScreen() {
   const [me, setMe] = useState<Me>();
   const [contents, setContents] = useState<Content[]>();
-  const [category, setCategory] = useState(ALL);
+  const [chosen, setChosen] = useState<string>();
   const [problem, setProblem] = useState("");
   const favorites = useFavorites(setProblem);
 
   function load() {
-    return fetchHome().then(
+    fetchHome().then(
       (loaded) => {
         favorites.replace(loaded.favorites);
         setMe(loaded.me);
@@ -50,65 +52,38 @@ export function HomeScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function signOut() {
-    try {
-      await logout();
-      await load();
-    } catch (error) {
-      setProblem(messageOf(error));
-    }
-  }
-
-  const categories = [ALL, ...new Set(contents?.map((content) => content.category))];
+  // The user's interest comes first, then the order of the signup choices, so the selected one is
+  // always in view and every screen lists them alike.
+  const present = new Set(contents?.map((content) => content.category));
+  const ordered = [me?.interest, ...INTERESTS, ...present];
+  const categories = [ALL, ...new Set(ordered.filter((name) => name && present.has(name)))] as string[];
+  // Starts on the user's interest until they choose another category.
+  const category = chosen ?? me?.interest ?? ALL;
   const selected = categories.includes(category) ? category : ALL;
   const visible = contents?.filter((content) => selected === ALL || content.category === selected);
 
   return (
-    <Screen
-      wide
-      top={
-        <div className={styles.bar}>
-          <span className={styles.brand}>굶지마MZ</span>
-          {me && (
-            <div className={styles.actions}>
-              <Link className={styles.action} href="/favorites">
-                내 찜
-              </Link>
-              {me.authenticated ? (
-                <button className={styles.action} type="button" onClick={signOut}>
-                  로그아웃
-                </button>
-              ) : (
-                <Link className={styles.action} href="/login">
-                  로그인
-                </Link>
-              )}
-            </div>
+    <Screen nav={<Nav me={me} path="/" />}>
+      <div className={styles.hero}>
+        <h1 className={screen.title}>
+          {me?.authenticated ? (
+            <>
+              {me.displayName}님,
+              <br />
+              오늘은 뭘 아껴 볼까요?
+            </>
+          ) : (
+            <>
+              놓치기 아까운 혜택,
+              <br />
+              굶지 말고 챙겨 가세요
+            </>
           )}
-        </div>
-      }
-    >
-      <h1 className={screen.title}>
-        {me?.authenticated ? (
-          <>
-            {me.displayName}님,
-            <br />
-            오늘은 뭘 아껴 볼까요?
-          </>
-        ) : (
-          <>
-            놓치기 아까운 혜택,
-            <br />
-            굶지 말고 챙겨 가세요
-          </>
-        )}
-      </h1>
+        </h1>
+        <Bowl fill={favoritesFill(favorites.ids.size)} />
+      </div>
 
-      {problem && (
-        <p className={styles.problem} role="alert">
-          {problem}
-        </p>
-      )}
+      <Problem message={problem} />
       {!contents && problem && (
         <div className={screen.fields}>
           <Button onClick={load}>다시 시도</Button>
@@ -125,7 +100,7 @@ export function HomeScreen() {
                 key={name}
                 type="button"
                 aria-pressed={name === selected}
-                onClick={() => setCategory(name)}
+                onClick={() => setChosen(name)}
               >
                 {name}
               </button>
@@ -142,7 +117,7 @@ export function HomeScreen() {
           )}
           {visible.some(({ sourceCode }) => sourceCode === "LOCAL_DEMO") && (
             <p className={styles.note}>
-              [샘플] 글은 화면 확인용 예시예요. 실제 정책이나 금융상품 정보가 아니에요.
+              [샘플] 혜택은 화면 확인용 예시예요. 실제 정책이나 금융상품 정보가 아니에요.
             </p>
           )}
         </>

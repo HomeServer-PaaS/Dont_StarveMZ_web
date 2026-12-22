@@ -1,0 +1,112 @@
+"use client";
+
+import { useRef, useState, type FormEvent } from "react";
+import { Button } from "@/components/Button";
+import { ChoiceField } from "@/components/ChoiceField";
+import screen from "@/components/Screen.module.css";
+import { Problem } from "@/components/Problem";
+import { TextArea } from "@/components/TextArea";
+import { TextField } from "@/components/TextField";
+import { isSignedOut, messageOf, type ReviewValues } from "@/lib/api";
+import { checkReviewBody, checkReviewTitle } from "@/lib/validation";
+
+const RATINGS = [1, 2, 3, 4, 5];
+
+/** The fields for writing or editing a review. Fill in `initial` to edit. */
+export function ReviewForm({
+  initial = { title: "", body: "", rating: null },
+  submitLabel,
+  busyLabel,
+  onSubmit,
+}: {
+  initial?: ReviewValues;
+  submitLabel: string;
+  busyLabel: string;
+  /** Saves the review and moves on to another screen. If it throws, the form shows the error. */
+  onSubmit: (values: ReviewValues) => Promise<void>;
+}) {
+  const [values, setValues] = useState(initial);
+  const [errors, setErrors] = useState<{ title?: string; body?: string }>({});
+  const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
+  const titleInput = useRef<HTMLInputElement>(null);
+  const bodyInput = useRef<HTMLTextAreaElement>(null);
+
+  async function submit(event: FormEvent) {
+    event.preventDefault();
+    if (busy) return;
+    setProblem("");
+
+    const found = { title: checkReviewTitle(values.title), body: checkReviewBody(values.body) };
+    setErrors(found);
+    if (found.title) return titleInput.current?.focus();
+    if (found.body) return bodyInput.current?.focus();
+
+    setBusy(true);
+    try {
+      await onSubmit({ ...values, title: values.title.trim(), body: values.body.trim() });
+    } catch (error) {
+      // Going to log in at once would throw away what they wrote.
+      setProblem(
+        isSignedOut(error)
+          ? "로그인이 끝났어요. 쓴 내용을 복사해 두고 다시 로그인해 주세요."
+          : messageOf(error),
+      );
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className={screen.body} onSubmit={submit} noValidate>
+      <div className={screen.fields}>
+        <div className={screen.field}>
+          <TextField
+            ref={titleInput}
+            label="제목 (필수)"
+            type="text"
+            name="title"
+            required
+            value={values.title}
+            error={errors.title}
+            onChange={(event) => {
+              setValues({ ...values, title: event.target.value });
+              setErrors({ ...errors, title: undefined });
+            }}
+          />
+        </div>
+        <div className={screen.field}>
+          <TextArea
+            ref={bodyInput}
+            label="내용 (필수)"
+            name="body"
+            rows={7}
+            required
+            value={values.body}
+            error={errors.body}
+            onChange={(event) => {
+              setValues({ ...values, body: event.target.value });
+              setErrors({ ...errors, body: undefined });
+            }}
+          />
+        </div>
+        <div className={screen.field}>
+          <ChoiceField
+            label="별점 (선택)"
+            name="rating"
+            options={RATINGS}
+            noneLabel="안 줄래요"
+            labelOf={(rating) => `${rating}점`}
+            value={values.rating}
+            onChange={(rating) => setValues({ ...values, rating })}
+          />
+        </div>
+      </div>
+      <div className={screen.bottom}>
+        <Problem message={problem} />
+        <Button type="submit" busy={busy}>
+          {busy ? busyLabel : submitLabel}
+        </Button>
+      </div>
+    </form>
+  );
+}

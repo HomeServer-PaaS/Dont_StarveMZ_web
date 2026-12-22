@@ -43,3 +43,10 @@
 .secondary:active {
   background: var(--field-pressed);
 }
+
+.compact {
+  width: auto;
+  min-height: 44px;
+  border-radius: 12px;
+  font-size: 16px;
+}
