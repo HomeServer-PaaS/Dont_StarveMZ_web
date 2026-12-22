@@ -66,6 +66,8 @@ PostgreSQL용 버전별 SQL은 `backend/src/main/resources/db/migration/`에 둡
 
 V2는 기존 앱 테이블을 건드리지 않고 배포 확인용 빈 `flyway_deploy_probe` 테이블을 만듭니다. 배포 후 `flyway_schema_history`에서 버전 2의 성공 여부와 `to_regclass('public.flyway_deploy_probe')` 결과를 조회해 적용을 확인하세요. 검증용 테이블은 자동 삭제하지 않으며, 제거할 때는 별도 마이그레이션을 작성해야 합니다.
 
+V6는 혜택 후기를 담는 `review` 테이블을 만듭니다. 운영처럼 Flyway 계정과 앱 계정이 다르면, 앱 계정(`POSTGRES_USER`)에 `review`의 `SELECT`·`INSERT`·`UPDATE`·`DELETE` 권한이 있는지 배포할 때 확인하세요. 권한이 없으면 후기 API만 실패하고 혜택 조회와 로그인은 계속 동작합니다.
+
 기존 API와 새 API가 함께 실행되는 동안에는 이전 코드와 호환되는 스키마 변경부터 적용하세요. 컬럼 삭제와 이름 변경은 이전 API가 내려간 뒤 별도 배포로 진행합니다.
 
 ## 실행
@@ -94,6 +96,9 @@ curl http://localhost:8080/api/health
 | 찜 목록 | `/favorites` | `GET /api/me/favorites` |
 | 찜 추가·해제 | 상세 화면 | `POST`·`DELETE /api/me/favorites/{contentId}` |
 | 내 정보 조회·수정, 회원 탈퇴 | `/mypage` | `GET`·`PUT`·`DELETE /api/me/profile` |
+| 혜택 후기 목록·상세 | `/reviews`, `/reviews/[id]`, 콘텐츠 상세 | `GET /api/public/reviews`, `GET /api/public/reviews/{id}` |
+| 후기 작성 | `/contents/[id]/reviews/new` | `POST /api/me/reviews` |
+| 내 후기 수정·삭제 | `/reviews/[id]` | `PUT`·`DELETE /api/me/reviews/{id}` |
 | CSRF 토큰·상태 확인 | 공통 | `GET /api/auth/csrf`, `GET /api/health` |
 
 찜 API는 로그인해야 사용할 수 있습니다. 화면은 상태를 바꾸는 요청에 CSRF 토큰을 자동으로 포함합니다.

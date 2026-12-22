@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Bowl } from "@/components/Bowl";
@@ -9,6 +10,8 @@ import { ContentListPlaceholder } from "@/components/ContentList";
 import styles from "@/components/Contents.module.css";
 import { DeadlineLabel } from "@/components/DeadlineLabel";
 import { Nav } from "@/components/Nav";
+import { ReviewList } from "@/components/ReviewList";
+import reviewStyles from "@/components/Reviews.module.css";
 import { BackButton, Screen } from "@/components/Screen";
 import screen from "@/components/Screen.module.css";
 import {
@@ -16,10 +19,12 @@ import {
   getContent,
   getFavorites,
   getMe,
+  getReviews,
   messageOf,
   type Content,
   type ContentDetails,
   type Me,
+  type ReviewSummary,
 } from "@/lib/api";
 import { deadlineOf, periodText } from "@/lib/period";
 import { useFavorites } from "@/lib/useFavorites";
@@ -119,7 +124,12 @@ function StructuredDetails({ details }: { details: ContentDetails }) {
 
 async function fetchDetail(id: string) {
   const [me, content] = await Promise.all([getMe(), getContent(id)]);
-  return { me, content, favorites: me.authenticated ? await getFavorites() : [] };
+  const [favorites, reviews] = await Promise.all([
+    me.authenticated ? getFavorites() : [],
+    // The benefit itself stays readable even if its reviews cannot be loaded.
+    getReviews(content.contentId).catch(() => null),
+  ]);
+  return { me, content, favorites, reviews };
 }
 
 export function ContentDetail() {
@@ -127,6 +137,7 @@ export function ContentDetail() {
   const router = useRouter();
   const [me, setMe] = useState<Me>();
   const [content, setContent] = useState<Content>();
+  const [reviews, setReviews] = useState<ReviewSummary[] | null>(null);
   const [missing, setMissing] = useState(false);
   const [problem, setProblem] = useState("");
   const favorites = useFavorites(setProblem);
@@ -137,6 +148,7 @@ export function ContentDetail() {
         favorites.replace(loaded.favorites);
         setMe(loaded.me);
         setContent(loaded.content);
+        setReviews(loaded.reviews);
         setProblem("");
       },
       (error) => {
@@ -237,6 +249,24 @@ export function ContentDetail() {
           </a>
         )
       )}
+
+      <section className={reviewStyles.section} aria-labelledby="content-reviews">
+        <div className={reviewStyles.sectionTop}>
+          <h2 className={reviewStyles.heading} id="content-reviews">
+            후기{reviews && ` ${reviews.length}개`}
+          </h2>
+          <Link className={reviewStyles.textLink} href={`/contents/${id}/reviews/new`}>
+            후기 쓰기
+          </Link>
+        </div>
+        {reviews && reviews.length > 0 ? (
+          <ReviewList reviews={reviews} />
+        ) : (
+          <p className={reviewStyles.meta}>
+            {reviews ? "아직 후기가 없어요. 첫 후기를 남겨 보세요." : "후기를 불러오지 못했어요."}
+          </p>
+        )}
+      </section>
 
       <div className={styles.sticky}>
         {problem && (

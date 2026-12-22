@@ -1,0 +1,124 @@
+.list {
+  display: grid;
+  gap: 4px;
+  margin: 12px -12px 0;
+  list-style: none;
+}
+
+.link {
+  display: grid;
+  gap: 2px;
+  padding: 14px 12px;
+  border-radius: 16px;
+  transition: background-color 120ms;
+}
+
+.link:hover,
+.link:active {
+  background: var(--field);
+}
+
+.link:focus-visible {
+  outline-offset: -3px;
+}
+
+.title {
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  font-size: 15px;
+  color: var(--ink-quiet);
+  overflow-wrap: anywhere;
+}
+
+.section {
+  margin-top: 40px;
+}
+
+.sectionTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.heading {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.textLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.about {
+  margin-top: 20px;
+  font-weight: 600;
+  color: var(--blue);
+  overflow-wrap: anywhere;
+}
+
+.body {
+  margin-top: 24px;
+  font-size: 18px;
+  line-height: 1.75;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.rating {
+  border: 0;
+}
+
+.rating legend {
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice {
+  position: relative;
+}
+
+.choice input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice span {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 22px;
+  background: var(--field);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.choice input:checked + span {
+  background: var(--ink);
+  color: #fff;
+}
+
+.choice input:focus-visible + span {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}

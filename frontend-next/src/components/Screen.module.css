@@ -106,6 +106,12 @@
   text-wrap: balance;
 }
 
+.saved {
+  font-size: 15px;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
 .switch {
   font-size: 15px;
   color: var(--ink-quiet);

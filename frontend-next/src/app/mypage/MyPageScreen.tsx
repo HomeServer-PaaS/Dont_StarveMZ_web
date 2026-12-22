@@ -17,14 +17,12 @@ import {
   type Me,
   type Profile,
 } from "@/lib/api";
+import { formatDate } from "@/lib/formatDate";
 import { loginPath } from "@/lib/loginPath";
 import { checkNickname } from "@/lib/validation";
 import styles from "./MyPage.module.css";
 
 const PATH = "/mypage";
-
-const formatDate = (date: string) =>
-  new Date(date).toLocaleDateString("ko-KR", { year: "numeric", month: "long", day: "numeric" });
 
 export function MyPageScreen() {
   const router = useRouter();
@@ -138,8 +136,8 @@ export function MyPageScreen() {
             정말 탈퇴할까요?
           </h1>
           <p className={screen.lead}>
-            회원 정보와 찜한 혜택이 모두 지워지고 되돌릴 수 없어요. 같은 이메일로 다시 가입할 수는
-            있어요.
+            회원 정보와 찜한 혜택이 모두 지워지고 되돌릴 수 없어요. 내가 쓴 후기는 “탈퇴한 사용자”
+            이름으로 남으니, 원하지 않으면 먼저 지워 주세요. 같은 이메일로 다시 가입할 수는 있어요.
           </p>
           <div className={screen.bottom}>
             {alert}
@@ -229,7 +227,7 @@ export function MyPageScreen() {
 
         <div className={screen.bottom}>
           {alert}
-          <p className={styles.saved} role="status">
+          <p className={screen.saved} role="status">
             {saved && "닉네임을 저장했어요."}
           </p>
           {profile.editable ? (
