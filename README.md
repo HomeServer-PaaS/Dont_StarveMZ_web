@@ -93,6 +93,7 @@ curl http://localhost:8080/api/health
 | 로컬 데모 로그인 | 화면 없음 (API만) | `POST /api/auth/demo-login` |
 | 찜 목록 | `/favorites` | `GET /api/me/favorites` |
 | 찜 추가·해제 | 상세 화면 | `POST`·`DELETE /api/me/favorites/{contentId}` |
+| 내 정보 조회·수정, 회원 탈퇴 | `/mypage` | `GET`·`PUT`·`DELETE /api/me/profile` |
 | CSRF 토큰·상태 확인 | 공통 | `GET /api/auth/csrf`, `GET /api/health` |
 
 찜 API는 로그인해야 사용할 수 있습니다. 화면은 상태를 바꾸는 요청에 CSRF 토큰을 자동으로 포함합니다.

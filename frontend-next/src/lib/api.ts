@@ -4,6 +4,14 @@ export type Me = {
   mode: string;
 };
 
+export type Profile = {
+  /** Null for the demo account. */
+  email: string | null;
+  nickname: string;
+  joinedAt: string;
+  editable: boolean;
+};
+
 export type ContentDetails = {
   schemaVersion: number;
   eligibility: string[];
@@ -67,7 +75,7 @@ let lastChange: Promise<unknown> = Promise.resolve();
  * Sends a state-changing request. The backend rotates the CSRF token on every request, so changes
  * run one at a time, each with a freshly fetched token.
  */
-function change(method: "POST" | "DELETE", path: string, body?: unknown): Promise<Response> {
+function change(method: "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<Response> {
   const result = lastChange.then(async () => {
     await request("/auth/csrf");
     return request(path, {
@@ -114,6 +122,19 @@ export async function getFavorites(): Promise<Content[]> {
 
 export async function setFavorite(contentId: number, favorite: boolean): Promise<void> {
   await change(favorite ? "POST" : "DELETE", `/me/favorites/${contentId}`);
+}
+
+export async function getProfile(): Promise<Profile> {
+  return (await request("/me/profile")).json();
+}
+
+export async function updateProfile(values: { nickname: string }): Promise<Profile> {
+  return (await change("PUT", "/me/profile", values)).json();
+}
+
+/** Closes the account and signs out. */
+export async function withdraw(): Promise<void> {
+  await change("DELETE", "/me/profile");
 }
 
 export function messageOf(error: unknown): string {

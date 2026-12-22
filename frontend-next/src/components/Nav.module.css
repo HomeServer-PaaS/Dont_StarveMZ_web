@@ -16,6 +16,7 @@
   font-size: 16px;
   font-weight: 600;
   color: var(--ink-soft);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -25,4 +26,17 @@
 
 .item[aria-current="page"] {
   color: var(--ink);
+}
+
+/* Keeps three items on one line beside the back button and the site name. */
+@media (max-width: 360px) {
+  .nav {
+    gap: 0;
+    margin-right: -6px;
+  }
+
+  .item {
+    padding: 0 6px;
+    font-size: 15px;
+  }
 }
